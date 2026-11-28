@@ -9,7 +9,7 @@
     <body>
     <h1>Player <?php echo $this->session->get()['login']; ?><h1>
     <form method='GET'>
-    <button src='/exit'>Выйти</button>
+    <a href='/exit'>Выйти</a>
     </form>
 
     <form action="/connect_player_code" method="GET">

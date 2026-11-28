@@ -27,15 +27,18 @@ public function handle() : void {
     
     if($this->authenticationModel->authenticat()) {
         $this->authorizationModel->getAuthorization();
-         $this->authorizationModel->LoadMasterCompain();
 
-        if ($this->session->get()['role_id'] === 1) { 
+        if ($this->session->get()['role_id'] === 1) {
+            $this->authorizationModel->LoadMasterCompain();
             var_dump($_SESSION);
         require_once dirname(__DIR__) . '/view/compainAdmin.php';
         require_once dirname(__DIR__) . '/view/compainlist.php' ;
          }
          if ($this->session->get()['role_id'] === 2) { 
+            $this->authorizationModel->LoadPlayerCompain();
+            var_dump($_SESSION);
         require_once dirname(__DIR__) . '/view/playerAutorizationCompain.php';
+        require_once dirname(__DIR__) . '/view/compainlist.php' ;
          }
 
     } else {

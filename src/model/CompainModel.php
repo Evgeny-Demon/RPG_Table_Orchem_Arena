@@ -52,6 +52,17 @@ class CompainModel {
         $chatName = 'Игра началась...';
         $stml->execute([':id_mas' => $masterID, ':comp_name' => $compainName, ':chat' => $chatName]);
 
+        //берем первичный ключ компании
+        $selectIDcompain = "SELECT max(game_id) as game_id FROM table_arena.compains";
+        $stmt = $this->db->prepare($selectIDcompain);
+        $stmt->execute();
+        $idCompain = $stmt->fetch(\PDO::FETCH_ASSOC);
+
+        //кладем первичный ключ в таблицу разрешений для игроков
+        $insert_ID_compain_in__players_rights = "INSERT INTO table_arena.players_rights (game_id) VALUES (:game_id)";
+        $stmt = $this->db->prepare($insert_ID_compain_in__players_rights);
+        $stmt->execute([':game_id' => $idCompain['game_id']]);
+        
     }
 
     private function selectChatIdFromDb() : int {

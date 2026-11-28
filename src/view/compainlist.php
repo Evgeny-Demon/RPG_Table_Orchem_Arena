@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -11,7 +10,7 @@
 
 <div class="container">
 
-    <h1>Список кампаний</h1>
+    <h1>Список компаний</h1>
 
     <div class="company-grid">
         <?php

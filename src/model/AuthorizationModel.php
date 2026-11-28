@@ -97,14 +97,20 @@ class AuthorizationModel {
     }
 
     //подключение игрока
-    public function connectPlayer(string $key) : bool {
+    public function connectPlayer(string $token) : bool {
         $sqlSearchToken = "SELECT game_id, name from table_arena.compains where game_token = :token";
         $stmt = $this->db->prepare($sqlSearchToken);
-        $stmt->execute([':token' => $key]);
+        $stmt->execute([':token' => $token]);
         $active_compain = $stmt->fetch(\PDO::FETCH_ASSOC);
         if(!empty($active_compain['game_id'])) {
             $this->session->set('active_compain_id', $active_compain['game_id']);
             $this->session->set('active_compain_name', $active_compain['name']);
+            //сохраняем в компании пользователя
+            $id_player = $this->session->get()["id"];
+            $login_player = $this->session->get()["login"];
+            $game_id = $this->session->get()["active_compain_id"];
+            //сохранение игрока в компании в БД
+            $this->insertPlayerIntoCompain($id_player, $login_player, $token, $game_id);
             return true;
         } else {
             return false;
@@ -112,6 +118,33 @@ class AuthorizationModel {
         //нужно добавить таблицу чтобы её потом джоинить ТАБЛИЦА С ИГРОКАМИ - 5 слотов для игроков. И потом вытягивать веб сокетами кто подключен 
         //если игрок не добавит картинку то нужно тянуть что-то свое - какого нибудь крестьянина
         // нужно подумать над тем как сохранить подключенных игроков чтобы им не пришлсоь потстоянно заново подключаться к компании
+    }
+
+    private function insertPlayerIntoCompain($id_player, $login, $token, $game_id) : void {
+        $sqlInsert = "INSERT INTO players_rights (player_id, player_login, game_id)
+        SELECT :player_id, :player_login, :game_id FROM compains c 
+        WHERE game_token = :game_token;";
+        $stmt = $this->db->prepare($sqlInsert);
+        $stmt->execute([':player_id' => $id_player, ':player_login' => $login, ':game_id' => $game_id, ':game_token' => $token]);
+    }
+
+    //загрузчик компаний в которых уже авторизован игрок
+    public function LoadPlayerCompain() : void {
+        if($this->session->get()['role_id'] === 2) { //проверяем а игрок ли это? На всякий случай
+            $count = count($this->session->get());
+            
+            $sqlCompainTable = 'SELECT c.game_id, c.name FROM table_arena.compains c 
+            join table_arena.players_rights pr  on c.game_id = pr.game_id
+            where pr.player_id = :player_id';
+                $stmt = $this->db->prepare($sqlCompainTable);
+                $stmt->execute([':player_id' => $this->session->get()['id']]);
+
+                // пишем в переменную $companiesList и её же сохраняем в сессию
+                $companiesList = $stmt->fetchAll(\PDO::FETCH_ASSOC);
+
+                $this->session->set('companies', $companiesList);
+            
+        }
     }
 
 }

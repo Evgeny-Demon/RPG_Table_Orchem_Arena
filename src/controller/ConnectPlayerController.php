@@ -21,8 +21,6 @@ class ConnectPlayerController implements ControllerInterface {
 
     public function handle(): void {
         $token = $this->request->getRequestGet()['connect_code'];
-        
-
         if($this->model->connectPlayer((string)$token)) {
             
             require_once dirname(__DIR__) . '/view/maplist.php';
