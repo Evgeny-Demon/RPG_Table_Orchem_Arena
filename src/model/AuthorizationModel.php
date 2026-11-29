@@ -102,6 +102,7 @@ class AuthorizationModel {
         $stmt = $this->db->prepare($sqlSearchToken);
         $stmt->execute([':token' => $token]);
         $active_compain = $stmt->fetch(\PDO::FETCH_ASSOC);
+
         if(!empty($active_compain['game_id'])) {
             $this->session->set('active_compain_id', $active_compain['game_id']);
             $this->session->set('active_compain_name', $active_compain['name']);
@@ -110,23 +111,31 @@ class AuthorizationModel {
             $login_player = $this->session->get()["login"];
             $game_id = $this->session->get()["active_compain_id"];
             //сохранение игрока в компании в БД
-            $this->insertPlayerIntoCompain($id_player, $login_player, $token, $game_id);
-            return true;
-        } else {
+            if($this->insertPlayerIntoCompain($id_player, $login_player, $token, $game_id)) {
+                return true;
+            } else {
             return false;
+            
+            } 
         }
-        //нужно добавить таблицу чтобы её потом джоинить ТАБЛИЦА С ИГРОКАМИ - 5 слотов для игроков. И потом вытягивать веб сокетами кто подключен 
-        //если игрок не добавит картинку то нужно тянуть что-то свое - какого нибудь крестьянина
-        // нужно подумать над тем как сохранить подключенных игроков чтобы им не пришлсоь потстоянно заново подключаться к компании
+        
+       return false;
     }
 
-    private function insertPlayerIntoCompain($id_player, $login, $token, $game_id) : void {
+    private function insertPlayerIntoCompain($id_player, $login, $token, $game_id) : bool {
+        //делаем трай кетч чтобы если токен уже существует код не упал с ошибкой БД
+        try {
         $sqlInsert = "INSERT INTO players_rights (player_id, player_login, game_id)
         SELECT :player_id, :player_login, :game_id FROM compains c 
         WHERE game_token = :game_token;";
         $stmt = $this->db->prepare($sqlInsert);
         $stmt->execute([':player_id' => $id_player, ':player_login' => $login, ':game_id' => $game_id, ':game_token' => $token]);
+        return true;
+        } catch (\PDOException $e) {
+            return false;
+        }
     }
+
 
     //загрузчик компаний в которых уже авторизован игрок
     public function LoadPlayerCompain() : void {

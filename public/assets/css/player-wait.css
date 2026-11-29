@@ -1,0 +1,82 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=EB+Garamond:wght@400;500;600&display=swap');
+
+.game-waiting {
+    width: 100%;
+    min-height: 400px;
+    padding: 40px 20px;
+    box-sizing: border-box;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    text-align: center;
+    background: #77746e;
+    color: #1c1b19;
+    font-family: 'EB Garamond', serif;
+}
+
+.game-waiting h1 {
+    margin-bottom: 20px;
+    font-family: 'Cinzel', serif;
+    font-size: 26px;
+    font-weight: 500;
+    letter-spacing: 3px;
+    color: #1c1b19;
+}
+
+.game-waiting p {
+    margin: 8px 0;
+    font-size: 20px;
+    color: #302e29;
+}
+
+.game-waiting .waiting-status {
+    margin-top: 25px;
+    padding: 10px 20px;
+    border: 1px solid #46433d;
+    background: rgba(25, 23, 20, 0.07);
+    color: #45413b;
+    font-size: 17px;
+    font-style: italic;
+}
+
+body {
+    background-color: #77746e;
+}
+
+
+
+/* Кнопка выхода */
+.exit-compain {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 40px;
+    padding: 0 15px;
+    box-sizing: border-box;
+
+    border: 1px solid #46433d;
+    border-radius: 0;
+
+    background: rgba(25, 23, 20, 0.12);
+    color: #1c1b19;
+
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-decoration: none;
+
+    cursor: pointer;
+    transition: background 0.25s ease, color 0.25s ease;
+}
+
+.exit-compain:hover {
+    background: #302e29;
+    color: #89857d;
+}

@@ -43,13 +43,15 @@
                     $base64Src = 'data:' . $mimeType . ';base64,' . $imageData;
                 }
             }
+            
 
+            if($sessionData['role_id'] === 1) {
+                //для мастера
             $companyLink = '/company/?' . $counter - 1 . '=admin-dashboard';
 
             $safeLink = htmlspecialchars($companyLink);
             $safeName = htmlspecialchars($companyName);
             $safeGameId = htmlspecialchars((string)$gameId);
-
             echo <<<HTML
             <div class="company-item">
 
@@ -76,7 +78,25 @@
             </div>
             HTML;
 
-            $counter++;
+            $counter++; }
+
+            if($sessionData['role_id'] === 2) {
+                //для игрока
+                 
+            $companyLink = '/company-connect/?' . $counter - 1 . '=player-dashboard';
+
+            $safeLink = htmlspecialchars($companyLink);
+            $safeName = htmlspecialchars($companyName);
+            $safeGameId = htmlspecialchars((string)$gameId);
+                echo <<<HTML
+            <div class="company-item">
+
+                <a href="{$safeLink}?game_id={$safeGameId}" class="company-link">
+                    <img src="{$base64Src}" alt="{$safeName}">
+                    <div class="company-name">{$safeName}</div>
+                </a>
+            HTML;
+            $counter++; }
         }
         ?>
     </div>

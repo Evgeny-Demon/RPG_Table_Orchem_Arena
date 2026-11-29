@@ -10,7 +10,7 @@ class CompainModel {
     
     private object $request;
     private string $targetDir;
-    private array $arrayDir = ['tokens/', 'maps/', 'chat-view/', 'maps-view/', 'avatar/', 'admin-panel-view/'];
+    private array $arrayDir = ['tokens/', 'maps/', 'chat-view/', 'maps-view/', 'avatar/', 'player-panel-view/', 'admin-panel-view/'];
     private int $compainKey;
     private object $db;
     private object $session;
@@ -181,17 +181,41 @@ HTML;
         file_put_contents($filePath, $content);
     }
 
+
+    private function createPlayerPanelView() : void {
+        $fileName = 'player.php';
+        $compainName = $this->request->getRequestKey('name');
+        $filePath = dirname(__DIR__) . '/compains/' . $compainName . '/player-panel-view/' . $fileName;
+
+
+$content = <<<HTML
+    
+<link rel="stylesheet" href="/assets/css/player-wait.css">
+
+<div class="game-waiting">
+    <a class="exit-compain" href="/exit-compain">Выйти</a>
+    <h1>Игра скоро начнётся</h1>
+
+    <p>
+        Мастер готовит мир к вашему приключению.
+    </p>
+
+    <p class="waiting-status">
+        Ожидание начала игры...
+    </p>
+</div>
+
+HTML;
+
+        file_put_contents($filePath, $content);
+    }
+    
     private function createChatView() : void {
         $compainName = $this->request->getRequestKey('name');
-
-        $ChatNameView = 'chat.php';
         $filePathView = COMPAIN_DIR . '/' .  $compainName . '/chat-view/' . 'chat.php';
-
-$filePathView = COMPAIN_DIR . '/' . $compainName . '/chat-view/' . $ChatNameView;
-
-//подключение ай ди компании для идентификации чата
-$chat_id = $this->selectChatIdFromDb();
-$session_compain_id = json_encode($chat_id);
+    //подключение ай ди компании для идентификации чата
+    $chat_id = $this->selectChatIdFromDb();
+    $session_compain_id = json_encode($chat_id);
 
 $contentChatView = <<<'HTML'
 <script>
@@ -256,9 +280,10 @@ file_put_contents($filePathView, $contentChatView);
             mkdir($this->targetDir . $v, 0777, true);
         }
 
-        $this->setFile() ;
+        $this->setFile();
         $this->setCompainInDB();
         $this->createMasterAdminView();
+        $this->createPlayerPanelView();
         $this->createChatView();
         
     }

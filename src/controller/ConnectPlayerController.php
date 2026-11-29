@@ -22,14 +22,16 @@ class ConnectPlayerController implements ControllerInterface {
     public function handle(): void {
         $token = $this->request->getRequestGet()['connect_code'];
         if($this->model->connectPlayer((string)$token)) {
+
             
-            require_once dirname(__DIR__) . '/view/maplist.php';
+            require_once COMPAIN_DIR . '/' . $this->session->get()['active_compain_name'] . '/player-panel-view/player.php';
             require_once COMPAIN_DIR . '/' . $this->session->get()['active_compain_name'] . '/chat-view/chat.php';
 
             
         } else {
             
-            require_once dirname(__DIR__) . '/view/playerAutorizationCompain.php';                          
+            require_once dirname(__DIR__) . '/view/playerAutorizationCompain.php';  
+            require_once dirname(__DIR__) . '/view/compainlist.php';                      
         }
     }
 }

@@ -24,6 +24,7 @@ use app\controller\LogoutCompainController;
 use app\controller\GetMapController;
 use app\controller\ExitMapController;
 use app\controller\GetCompainTokenController;
+use app\controller\DashboardPlayerCompainController;
 
 
 
@@ -48,6 +49,7 @@ class Router {
             '/exit' => LogoutController::class,
             '/exit-compain' => LogoutCompainController::class,
             '/company/'=> DashboardMasterCompainController::class, //переход в админку мастера
+            '/company-connect/' => DashboardPlayerCompainController::class, //переход на страницу ожидания компании игрока
             '/map-image' => GetMapController::class, //вспомогательный процесс контроллера для получения фоновой картинки для карты боя
             '/get-map' => GetMapController::class, //переход на карту боя
             '/exit-map' => ExitMapController::class,
