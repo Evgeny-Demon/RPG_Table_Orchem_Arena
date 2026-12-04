@@ -4,15 +4,21 @@ namespace app\model;
 
 use app\core\Request;
 use app\core\Session;
+use app\core\Database;
 
 class MapModel {
 
     private object $request;
     private object $session;
+    private object $db;
+    private object $centrifugo;
 
     public function __construct() {
         $this->request = new Request();
         $this->session = new Session();
+        $this->db = new Database()->connectDataBase();
+        $this->centrifugo = new \phpcent\Client("http://orchem-centrifugo:8000/api");
+        $this->centrifugo->setApiKey("orchem_dev_api_key");
     }
 
     //создание карты -------------
@@ -55,7 +61,11 @@ class MapModel {
                 $stringTotalCells .= '<div class="cell"></div>';
         }
         //генерация кнопки удаления карты
+        $active_compain_id = (string)$this->session->get()['active_compain_id'];
         $toolbarContent = <<<HTML
+        <script>
+        const activeCompanyId ={$active_compain_id};
+        </script>
         <header class="map-toolbar">
 
         <form action="/delete-map" method="POST">
@@ -65,8 +75,14 @@ class MapModel {
         <button type="submit">Удалить карту</button>
         </form>
 
-        <a href="/exit-map">Выйти из карты</a>
+        <div class="topbar-center">
+        <input type="hidden" id="map_file" value="{$nameMap}">
+        <button type="button" id="changeActiveMapBtn">Cделать карту активной</button>
+        </div>
 
+        <a href="/exit-map">Выйти из карты</a>
+        <script src="https://unpkg.com/centrifuge@5.4.0/dist/centrifuge.js"></script>
+        <script src="/assets/js/change-active-map.js" defer></script>
         </header>
 HTML;
         $mapWidth = $x * 50 + 2;
@@ -81,7 +97,7 @@ HTML;
     <title>Orchem Arena map</title>
 
     <link rel="stylesheet" href="/assets/css/map.css">
-
+    
     <script src="/assets/js/token.js" defer></script>
     <script src="/assets/js/map-controls.js" defer></script>
 </head>
@@ -128,6 +144,39 @@ HTML;
         $keyForHTML = $this->request->getRequestKey('map_file');
         $pathHTML = COMPAIN_DIR . '/' . $this->session->get()['active_compain_name'] . '/maps-view/' . $keyForHTML . '.php';
         unlink($pathHTML);
+    }
+
+    public function setActiveMapNameInDB(): void {
+        $name = $this->request->getRequestKey('map_file');
+        $compainId = $this->session->get()['active_compain_id'];
+        $sql = "UPDATE compains SET active_map = :name where game_id = :game_id";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':name' => $name, ':game_id' => $compainId]);
+        
+        $this->sendWS($name);
+        $this->sendJsonResponse();
+    }
+
+    public function getActiveMapNameFromDb($active_compain_name): mixed {
+        $sql = "SELECT active_map from table_arena.compains WHERE name = :compain_name";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':compain_name' => $active_compain_name]);
+        $map = $stmt->fetch();
+        $map = $map['active_map'] ?? null;
+        return $map;
+    }
+    
+    //веб сокет - отправка наверх на фронтенд названия активной карты
+    public function sendWS(string $row) : void {
+        $active_compain_id = $this->session->get()['active_compain_id'];
+        $this->centrifugo->publish((string)$active_compain_id, [
+            'action' => 'get-map',
+            'text' => $row ?? '']);
+    }
+
+    private function sendJsonResponse() : void {
+        header('Content-type: application/json; charset=utf-8');
+        echo json_encode(['status' => 'ok']);
     }
 
 }

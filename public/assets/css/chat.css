@@ -1,10 +1,11 @@
 
 @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=EB+Garamond:wght@400;500;600&display=swap');
 
+/* Основной контейнер чата */
+
 .company-chat {
     position: fixed;
-
-    top: 100;
+    top: 100px;
     right: 20px;
     bottom: 0;
 
@@ -12,12 +13,13 @@
 
     width: 320px;
     min-width: 280px;
-    height: 95h;
 
     box-sizing: border-box;
 
     display: flex;
     flex-direction: column;
+
+    overflow: hidden;
 
     color: #1c1b19;
     font-family: 'EB Garamond', serif;
@@ -47,17 +49,18 @@
 
 /* Заголовок */
 
-.company-chat__header {
-    padding: 100px 15px 16px;
+.company-chat .company-chat__header {
+    flex: 0 0 auto;
+
+    box-sizing: border-box;
+    padding: 16px 15px;
 
     text-align: center;
 
     border-bottom: 1px solid #46433d;
-
-    flex-shrink: 0;
 }
 
-.company-chat__header h2 {
+.company-chat .company-chat__header h2 {
     margin: 0;
 
     font-family: 'Cinzel', serif;
@@ -68,7 +71,7 @@
     text-transform: uppercase;
 }
 
-.company-chat__header span {
+.company-chat .company-chat__header span {
     display: block;
 
     margin-top: 5px;
@@ -81,9 +84,12 @@
 
 /* Область сообщений */
 
-.company-chat__messages {
-    flex: 1;
+.company-chat .company-chat__messages {
+    flex: 1 1 0;
     min-height: 0;
+    min-width: 0;
+
+    box-sizing: border-box;
 
     display: flex;
     flex-direction: column;
@@ -91,6 +97,7 @@
 
     padding: 15px;
 
+    overflow-x: hidden;
     overflow-y: auto;
 
     overflow-wrap: anywhere;
@@ -99,10 +106,14 @@
 
 /* Отдельное сообщение */
 
-.company-chat__messages > * {
+.company-chat .company-chat__messages > * {
     display: block;
 
+    flex: 0 0 auto;
+
+    width: 100%;
     max-width: 100%;
+
     box-sizing: border-box;
 
     padding: 8px 10px;
@@ -114,7 +125,9 @@
     border-bottom: 1px solid rgba(70, 67, 61, 0.45);
 }
 
-.company-chat__empty {
+/* Пустой чат */
+
+.company-chat .company-chat__empty {
     margin: auto;
 
     padding: 0;
@@ -128,21 +141,71 @@
     border: none;
 }
 
+/* Карточка сообщения */
+
+.company-chat .chat-message {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+
+    flex: 0 0 auto;
+
+    width: 100%;
+    max-width: 100%;
+
+    box-sizing: border-box;
+
+    padding: 10px 12px;
+
+    background: rgba(25, 23, 20, 0.07);
+
+    border-left: 2px solid #46433d;
+}
+
+/* Автор */
+
+.company-chat .chat-message__author {
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+
+    color: #302e29;
+}
+
+/* Текст */
+
+.company-chat .chat-message__text {
+    font-family: 'EB Garamond', serif;
+    font-size: 17px;
+    line-height: 1.4;
+
+    color: #1c1b19;
+
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
 /* Форма отправки */
 
-#companyChatForm {
+.company-chat #companyChatForm {
+    flex: 0 0 auto;
+
     display: flex;
     flex-direction: column;
     gap: 10px;
 
+    box-sizing: border-box;
+    width: 100%;
+
     padding: 15px;
 
     border-top: 1px solid #46433d;
-
-    flex-shrink: 0;
 }
 
-#companyChatForm textarea {
+.company-chat #companyChatForm textarea {
+    display: block;
+
     width: 100%;
     min-height: 75px;
     max-height: 140px;
@@ -166,18 +229,23 @@
     font-size: 17px;
 }
 
-#companyChatForm textarea::placeholder {
+.company-chat #companyChatForm textarea::placeholder {
     color: rgba(35, 32, 27, 0.48);
 }
 
-#companyChatForm textarea:focus {
+.company-chat #companyChatForm textarea:focus {
     border-color: #1c1b19;
 }
 
 /* Кнопка */
 
-#companyChatForm button {
+.company-chat #companyChatForm button {
+    display: block;
+
+    width: 100%;
     min-height: 40px;
+
+    box-sizing: border-box;
 
     border: 1px solid #46433d;
     border-radius: 0;
@@ -200,75 +268,31 @@
         color 0.25s ease;
 }
 
-#companyChatForm button:hover {
+.company-chat #companyChatForm button:hover {
     background: #302e29;
     color: #89857d;
 }
 
 /* Полоса прокрутки */
 
-.company-chat__messages::-webkit-scrollbar {
+.company-chat .company-chat__messages::-webkit-scrollbar {
     width: 5px;
 }
 
-.company-chat__messages::-webkit-scrollbar-track {
+.company-chat .company-chat__messages::-webkit-scrollbar-track {
     background: transparent;
 }
 
-.company-chat__messages::-webkit-scrollbar-thumb {
+.company-chat .company-chat__messages::-webkit-scrollbar-thumb {
     background: #46433d;
 }
 
-/* Адаптация для небольших экранов */
+/* Адаптация */
 
 @media (max-width: 600px) {
     .company-chat {
         right: 10px;
-
         width: 280px;
         min-width: 0;
     }
-}
-
-
-
-/* Карточка сообщения */
-
-.chat-message {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-
-    width: 100%;
-    box-sizing: border-box;
-
-    padding: 10px 12px;
-
-    background: rgba(25, 23, 20, 0.07);
-
-    border-left: 2px solid #46433d;
-}
-
-/* Автор */
-
-.chat-message__author {
-    font-family: 'Cinzel', serif;
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 1px;
-
-    color: #302e29;
-}
-
-/* Текст */
-
-.chat-message__text {
-    font-family: 'EB Garamond', serif;
-    font-size: 17px;
-    line-height: 1.4;
-
-    color: #1c1b19;
-
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
 }

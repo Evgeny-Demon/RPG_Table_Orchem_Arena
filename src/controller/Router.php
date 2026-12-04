@@ -12,7 +12,7 @@ use app\controller\AuthenticationController;
 use app\controller\CompainCreateController;
 use app\controller\CompainDelController;
 use app\controller\DeleteMapController;
-use app\controller\CreateCompainTokenController;
+use app\controller\ChangeActiveMapController;
 
 //контролллер для аджакс запросов чата
 use app\controller\ChatController;
@@ -25,7 +25,7 @@ use app\controller\GetMapController;
 use app\controller\ExitMapController;
 use app\controller\GetCompainTokenController;
 use app\controller\DashboardPlayerCompainController;
-
+use app\controller\GetActiveMapController;
 
 
 
@@ -44,6 +44,7 @@ class Router {
             'delete-map' => DeleteMapController::class, //удалление 
             'write-chat' => ChatController::class, //обработка ajax запроса с фронтенда
             'get-history-chat' => ChatController::class, //аджакс запрос на поднятие истории чата
+            'change_active_map' => ChangeActiveMapController::class
         ],
         'GET' => [
             '/exit' => LogoutController::class,
@@ -54,7 +55,8 @@ class Router {
             '/get-map' => GetMapController::class, //переход на карту боя
             '/exit-map' => ExitMapController::class,
              '/get-active-token' => GetCompainTokenController::class, //копирование токена компании мастером из сессии для рассылки игрокам и авторизации в компании
-             '/connect_player_code' => ConnectPlayerController::class //подключение игрока по токену компании
+             '/connect_player_code' => ConnectPlayerController::class, //подключение игрока по токену компании
+             'get-active-map' => GetActiveMapController::class //ЭТОТ КОНТРОЛЛЕР СРАБАТЫВАЕТ ПОСЛЕ ТОГО КАК ПУБЛИКУЕТСЯ СОБЫТИЕ О СМЕНЕ КАРТЫ В БД => НАЧАЛО ЦЕПОЧКИ В ChangeActiveMapController
         ]
     ];
     }
@@ -77,20 +79,16 @@ class Router {
         }
 
         // Если зашли на главную и это ОБЫЧНЫЙ просмотр (не отправка формы)
-        if ($_SERVER['REQUEST_URI'] === '/' && !($this->request->isPost())) {
-            require_once dirname(__DIR__) . '/view/main.php';
-            return;
-        }
-
-        if ($this->request->isGet()) {
+               if ($this->request->isGet()) {
             $key = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
-            $controller = new $this->requestID['GET'][$key](); 
+
+            if (!isset($this->requestID['GET'][$key])) {
+                return;
+            }
+
+            $controller = new $this->requestID['GET'][$key]();
             $this->request->getPath();
             $controller->handle();
         }
-
-
     }
-
-
 }

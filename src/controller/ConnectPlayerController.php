@@ -7,26 +7,34 @@ use app\model\AuthorizationModel;
 use app\core\Database;
 use app\core\Request;
 use app\core\Session;
+use app\model\MapModel;
 
 class ConnectPlayerController implements ControllerInterface {
-    private object $model;
+    private object $authorizationModel;
+    private object $mapModel;
     private object $request;
     private Session $session;
     
     public function __construct() {
-        $this->model = new AuthorizationModel(new Database());
+        $this->authorizationModel = new AuthorizationModel(new Database());
+        $this->mapModel = new MapModel();
         $this->request = new Request(); 
         $this->session = new Session();
     }
 
     public function handle(): void {
         $token = $this->request->getRequestGet()['connect_code'];
-        if($this->model->connectPlayer((string)$token)) {
+        if($this->authorizationModel->connectPlayer((string)$token)) {
 
-            
-            require_once COMPAIN_DIR . '/' . $this->session->get()['active_compain_name'] . '/player-panel-view/player.php';
-            require_once COMPAIN_DIR . '/' . $this->session->get()['active_compain_name'] . '/chat-view/chat.php';
+            $active_compain_name = $this->session->get()['active_compain_name'];
+            $activeMap = $this->mapModel->getActiveMapNameFromDb($active_compain_name);
 
+                if(!empty($activeMap)) {
+                    require_once \COMPAIN_DIR . '/' . $active_compain_name . '/maps-view/' . $activeMap . '.php';
+                } else {
+                    require_once COMPAIN_DIR . '/' . $this->session->get()['active_compain_name'] . '/player-panel-view/player.php';
+                    require_once COMPAIN_DIR . '/' . $this->session->get()['active_compain_name'] . '/chat-view/chat.php';
+                }
             
         } else {
             

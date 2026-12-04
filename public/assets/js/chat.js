@@ -99,14 +99,16 @@ chatTextarea.addEventListener('keydown', function(e) {
 sub.on('publication', function(ctx) {
     console.log('CENTRIFUGO PUBLICATION:', ctx.data);
 
-    if (!chatWindow) return;
-    if (typeof ctx.data.text !== 'string') return;
+    if (ctx.data.action === 'send-chat') {
 
-    const messages = ctx.data.text.split('\n');
+        if (!chatWindow) return;
+        if (typeof ctx.data.text !== 'string') return;
 
-    chatWindow.replaceChildren();
+        const messages = ctx.data.text.split('\n');
 
-    messages.forEach(function(message) {
+        chatWindow.replaceChildren();
+
+        messages.forEach(function(message) {
         if (!message.trim()) return;
 
         const separator = message.indexOf(' ');
@@ -132,9 +134,11 @@ sub.on('publication', function(ctx) {
 
         messageElement.append(authorElement, textElement);
         chatWindow.appendChild(messageElement);
+        
     });
 
     chatWindow.scrollTop = chatWindow.scrollHeight;
+}
 });
 
 // Запуск
