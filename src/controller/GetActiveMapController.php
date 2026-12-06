@@ -15,8 +15,8 @@ class GetActiveMapController implements ControllerInterface {
     }
 
     public function handle(): void {
-
-        if ($this->session->get()['role_id'] === 2) {
+        
+        if ($this->session->get()['role_id'] == 2) {
 
         $name_map = $this->request->getRequestGet()['name_map'];
         $active_compain_mame = $this->session->get()['active_compain_name']; 

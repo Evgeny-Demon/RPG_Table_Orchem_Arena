@@ -20,6 +20,7 @@ class DashboardPlayerCompainController implements ControllerInterface {
     }
 
     public function handle(): void {
+        
         $gameId = $this->request->getParam('game_id') ?? null;
         $keyGetRequest = key($this->request->getRequestGet());
         $active_compain_name= $this->session->get()["companies"][$keyGetRequest]['name'];
@@ -28,9 +29,10 @@ class DashboardPlayerCompainController implements ControllerInterface {
         $this->session->set('active_compain_id', $gameId);
 
         $activeMap = $this->model->getActiveMapNameFromDb($active_compain_name);
-        
-        if(!empty($activeMap)) {
-            require_once \COMPAIN_DIR . '/' . $active_compain_name . '/maps-view/' . $activeMap . '.php';
+        $path = \COMPAIN_DIR . '/' . $active_compain_name . '/maps-view/' . $activeMap . '.php';
+        if(!empty($activeMap && is_file($path))) {
+            require_once $path;
+           require_once COMPAIN_DIR . '/' . $this->session->get()['active_compain_name'] . '/chat-view/chat.php';
         } else {
         var_dump($_SESSION);
 

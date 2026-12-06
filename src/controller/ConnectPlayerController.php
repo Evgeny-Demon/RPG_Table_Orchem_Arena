@@ -31,6 +31,7 @@ class ConnectPlayerController implements ControllerInterface {
 
                 if(!empty($activeMap)) {
                     require_once \COMPAIN_DIR . '/' . $active_compain_name . '/maps-view/' . $activeMap . '.php';
+                    require_once COMPAIN_DIR . '/' . $this->session->get()['active_compain_name'] . '/chat-view/chat.php';
                 } else {
                     require_once COMPAIN_DIR . '/' . $this->session->get()['active_compain_name'] . '/player-panel-view/player.php';
                     require_once COMPAIN_DIR . '/' . $this->session->get()['active_compain_name'] . '/chat-view/chat.php';

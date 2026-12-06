@@ -44,7 +44,7 @@ class Router {
             'delete-map' => DeleteMapController::class, //удалление 
             'write-chat' => ChatController::class, //обработка ajax запроса с фронтенда
             'get-history-chat' => ChatController::class, //аджакс запрос на поднятие истории чата
-            'change_active_map' => ChangeActiveMapController::class
+            'change_active_map' => ChangeActiveMapController::class //НАЧАЛО ЦЕПОЧКИ -- приводит к переключению карты у игроков
         ],
         'GET' => [
             '/exit' => LogoutController::class,
@@ -56,7 +56,7 @@ class Router {
             '/exit-map' => ExitMapController::class,
              '/get-active-token' => GetCompainTokenController::class, //копирование токена компании мастером из сессии для рассылки игрокам и авторизации в компании
              '/connect_player_code' => ConnectPlayerController::class, //подключение игрока по токену компании
-             'get-active-map' => GetActiveMapController::class //ЭТОТ КОНТРОЛЛЕР СРАБАТЫВАЕТ ПОСЛЕ ТОГО КАК ПУБЛИКУЕТСЯ СОБЫТИЕ О СМЕНЕ КАРТЫ В БД => НАЧАЛО ЦЕПОЧКИ В ChangeActiveMapController
+             '/get-active-map/' => GetActiveMapController::class //ЭТОТ КОНТРОЛЛЕР СРАБАТЫВАЕТ ПОСЛЕ ТОГО КАК ПУБЛИКУЕТСЯ СОБЫТИЕ О СМЕНЕ КАРТЫ В БД => НАЧАЛО ЦЕПОЧКИ В ChangeActiveMapController
         ]
     ];
     }
@@ -76,12 +76,13 @@ class Router {
                     break;
                 }   
             }
+            return;
         }
 
         // Если зашли на главную и это ОБЫЧНЫЙ просмотр (не отправка формы)
                if ($this->request->isGet()) {
             $key = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
-
+            
             if (!isset($this->requestID['GET'][$key])) {
                 return;
             }

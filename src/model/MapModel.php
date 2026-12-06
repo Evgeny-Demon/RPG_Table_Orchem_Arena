@@ -62,12 +62,19 @@ class MapModel {
         }
         //генерация кнопки удаления карты
         $active_compain_id = (string)$this->session->get()['active_compain_id'];
+
+        $masterRoot = '<?php if ($_SESSION["role_id"] == 1): ?>';
+        $masterRootEnd = '<?php endif; ?>';
+
+        $playerRoot = '<?php if ($_SESSION["role_id"] == 2): ?>';
+        $playerRootEnd = '<?php endif; ?>';
+
         $toolbarContent = <<<HTML
         <script>
         const activeCompanyId ={$active_compain_id};
         </script>
         <header class="map-toolbar">
-
+        {$masterRoot}
         <form action="/delete-map" method="POST">
         <input type="hidden" name="action_id" value="delete-map">
         <input type="hidden" name="map_file" value="{$nameMap}">
@@ -81,8 +88,13 @@ class MapModel {
         </div>
 
         <a href="/exit-map">Выйти из карты</a>
+        {$masterRootEnd}
+        {$playerRoot}
+        <a href="/exit-compain">Выйти из компании</a>
+        {$playerRootEnd}
         <script src="https://unpkg.com/centrifuge@5.4.0/dist/centrifuge.js"></script>
         <script src="/assets/js/change-active-map.js" defer></script>
+        
         </header>
 HTML;
         $mapWidth = $x * 50 + 2;
