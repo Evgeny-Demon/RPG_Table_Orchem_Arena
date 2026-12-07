@@ -1,0 +1,157 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=EB+Garamond:wght@400;500;600&display=swap');
+
+:root {
+    --paper: #77746e;
+    --paper-light: #89857d;
+    --ink: #1c1b19;
+    --ink-soft: #302e29;
+    --line: #46433d;
+}
+
+/* PAGE */
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'EB Garamond', serif;
+}
+
+/* CONTAINER */
+
+.player-container {
+    width: calc(100% - 60px);
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 55px 30px;
+    text-align: center;
+}
+
+/* HEADING */
+
+.player-container h1 {
+    font-family: 'Cinzel', serif;
+    font-size: 27px;
+    font-weight: 500;
+    letter-spacing: 4px;
+    margin-bottom: 15px;
+}
+
+/* EXIT */
+
+.exit-link {
+    display: inline-block;
+    margin-bottom: 55px;
+    color: var(--ink-soft);
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-decoration: none;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 4px;
+}
+
+.exit-link:hover {
+    color: var(--paper-light);
+    border-color: var(--ink-soft);
+}
+
+/* CONNECT PANEL */
+
+.connect-panel {
+    padding: 35px 30px;
+    border: 1px solid rgba(50, 46, 39, 0.55);
+    background: rgba(25, 23, 20, 0.045);
+    box-shadow:
+        0 10px 25px rgba(20, 18, 15, 0.10),
+        inset 0 0 20px rgba(20, 18, 15, 0.035);
+}
+
+.connect-panel h2 {
+    font-family: 'Cinzel', serif;
+    font-size: 17px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    margin: 0 0 25px;
+}
+
+/* INPUT */
+
+.connect-panel input {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 45px;
+    padding: 10px 14px;
+
+    border: 1px solid var(--line);
+    background: rgba(25, 23, 20, 0.08);
+
+    color: var(--ink);
+    font-family: 'EB Garamond', serif;
+    font-size: 16px;
+    letter-spacing: 1px;
+    text-align: center;
+
+    outline: none;
+}
+
+.connect-panel input:focus {
+    border-color: var(--ink);
+    background: rgba(25, 23, 20, 0.12);
+}
+
+.connect-panel input::placeholder {
+    color: rgba(28, 27, 25, 0.55);
+}
+
+/* BUTTON */
+
+.connect-panel button {
+    width: 100%;
+    min-height: 42px;
+    margin-top: 18px;
+    padding: 9px 15px;
+
+    border: 1px solid var(--line);
+    background: rgba(25, 23, 20, 0.12);
+
+    color: var(--ink);
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+
+    cursor: pointer;
+    transition: 0.25s ease;
+}
+
+.connect-panel button:hover {
+    background: var(--ink-soft);
+    color: var(--paper-light);
+    border-color: var(--ink-soft);
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 650px) {
+    .player-container {
+        width: calc(100% - 32px);
+        padding: 35px 16px;
+    }
+
+    .player-container h1 {
+        font-size: 22px;
+        letter-spacing: 2px;
+    }
+
+    .connect-panel {
+        padding: 25px 16px;
+    }
+
+    .connect-panel h2 {
+        font-size: 14px;
+    }
+}

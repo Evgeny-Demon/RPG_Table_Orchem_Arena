@@ -99,8 +99,24 @@ $content = <<<HTML
         <a href="/exit-compain">Выйти</a>
     </div>
 
+    <div class="topbar-left">
+    <a href="/admin-dashboard-create-token">Перейти к созданию токенов</a>
+    </div>
+
+    <div class="topbar-left">
+    <a href="/admin-dashboard-create-event">Перейти к созданию карточек событий</a>
+    </div>
+
+    <div class="topbar-left">
+    <a href="/admin-dashboard-get-notebook-master">Перейти к заметкам мастера</a>
+    </div>
+
+    <div class="topbar-left">
+    <a href="/get-handbook-game">Перейти к разделу с правилами</a>
+    </div>
+
     <div class="topbar-center">
-    <button type="button" id="copyTokenBtn">Скопировать токен</button>
+    <button type="button" id="copyTokenBtn">Скопировать ключ компании</button>
     </div>
 
 </header>

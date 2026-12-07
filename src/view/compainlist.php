@@ -95,6 +95,7 @@
                     <img src="{$base64Src}" alt="{$safeName}">
                     <div class="company-name">{$safeName}</div>
                 </a>
+            </div>
             HTML;
             $counter++; }
         }

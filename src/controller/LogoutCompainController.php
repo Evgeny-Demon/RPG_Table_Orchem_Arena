@@ -24,9 +24,12 @@ class LogoutCompainController implements ControllerInterface {
         require_once dirname(__DIR__) . '/view/compainlist.php' ;
         
          }
-         if ($this->session->get()['role_id'] === 2) { 
+         if ($this->session->get()['role_id'] === 2) {
+            $this->session->deleteElement('active_compain_name');
+            $this->session->deleteElement('active_compain_id');
         require_once dirname(__DIR__) . '/view/playerAutorizationCompain.php';
         require_once dirname(__DIR__) . '/view/compainlist.php' ;
+        var_dump($_SESSION);
          } 
     }
 }

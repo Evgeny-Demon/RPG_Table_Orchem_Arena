@@ -28,6 +28,10 @@ class ConnectPlayerController implements ControllerInterface {
 
             $active_compain_name = $this->session->get()['active_compain_name'];
             $activeMap = $this->mapModel->getActiveMapNameFromDb($active_compain_name);
+            
+            //закладываем на будущее чтобы при выходе из игры игрок мог увидеть в списке
+            //компаний компанию из которой он вышел
+            $this->authorizationModel->LoadPlayerCompain();
 
                 if(!empty($activeMap)) {
                     require_once \COMPAIN_DIR . '/' . $active_compain_name . '/maps-view/' . $activeMap . '.php';
