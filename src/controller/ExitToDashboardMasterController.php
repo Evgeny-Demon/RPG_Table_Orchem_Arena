@@ -5,7 +5,7 @@ use app\contracts\ControllerInterface;
 
 use app\core\Session;
 
-class ExitMapController implements ControllerInterface {
+class ExitToDashboardMasterController implements ControllerInterface {
     private object $session;
     
     public function __construct() {

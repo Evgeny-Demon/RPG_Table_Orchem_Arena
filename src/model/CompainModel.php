@@ -10,7 +10,7 @@ class CompainModel {
     
     private object $request;
     private string $targetDir;
-    private array $arrayDir = ['tokens/', 'maps/', 'chat-view/', 'maps-view/', 'avatar/', 'player-panel-view/', 'admin-panel-view/'];
+    private array $arrayDir = ['tokens/', 'token-view/', 'maps/', 'chat-view/', 'maps-view/', 'avatar/', 'player-panel-view/', 'admin-panel-view/'];
     private int $compainKey;
     private object $db;
     private object $session;
@@ -287,6 +287,99 @@ file_put_contents($filePathView, $contentChatView);
 
         }
 
+    private function createAdminTokenView() : void {
+        $fileName = 'token-admin.php';
+        $compainName = $this->request->getRequestKey('name');
+        $filePath = COMPAIN_DIR . '/' . $compainName . '/token-view/' . $fileName;
+
+        $content = <<<HTML
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Создание токена</title>
+    <link rel="stylesheet" href="/assets/css/token-admin.css">
+</head>
+
+<body>
+
+    <div class="token-container">
+
+        <div class="token-topbar">
+            <h1>ORCHEM</h1>
+            <a href="/exit-to-dashboard-master-compain">
+                Выйти из панели создания токенов
+            </a>
+        </div>
+
+        <section class="token-panel">
+
+            <h2>Создать токен</h2>
+
+            <form method="POST" enctype="multipart/form-data">
+
+                <input type="hidden" name="action_id" value="create-token">
+                <input type="hidden" name="MAX_FILE_SIZE" value="2000000">
+
+                <div class="form-group file-group">
+                    <label for="token-file">Изображение</label>
+                    <input
+                        type="file"
+                        name="file"
+                        id="token-file"
+                        accept="image/*"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="token-name">Имя</label>
+                    <input
+                        type="text"
+                        name="name"
+                        placeholder="Например: Артур Готье"
+                        id="token-name"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="token-health">Здоровье</label>
+                    <input
+                        type="number"
+                        name="HP"
+                        id="token-health"
+                        placeholder="10"
+                        min="0"
+                        step="1"
+                        value="10"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="token-size">Размер токена</label>
+                    <select name="size" id="token-size" required>
+                        <option value="small">Маленький</option>
+                        <option value="big">Большой</option>
+                    </select>
+                </div>
+
+                <button type="submit">Создать токен</button>
+
+            </form>
+
+        </section>
+
+    </div>
+
+</body>
+</html>
+HTML;
+
+    file_put_contents($filePath, $content); 
+    }
+
     public function createCompain() : void {
         $compainName = $this->request->getRequestKey('name');
         $this->targetDir = COMPAIN_DIR . '/' . $compainName . '/';
@@ -299,6 +392,7 @@ file_put_contents($filePathView, $contentChatView);
         $this->setFile();
         $this->setCompainInDB();
         $this->createMasterAdminView();
+        $this->createAdminTokenView();
         $this->createPlayerPanelView();
         $this->createChatView();
         

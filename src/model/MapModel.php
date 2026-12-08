@@ -87,7 +87,7 @@ class MapModel {
         <button type="button" id="changeActiveMapBtn">Cделать карту активной</button>
         </div>
 
-        <a href="/exit-map">Выйти из карты</a>
+        <a href="/exit-to-dashboard-master-compain">Выйти из карты</a>
         {$masterRootEnd}
         {$playerRoot}
         <a href="/exit-compain">Выйти из компании</a>

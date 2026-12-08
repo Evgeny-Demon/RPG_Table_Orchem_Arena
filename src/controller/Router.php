@@ -22,10 +22,11 @@ use app\controller\DashboardMasterCompainController;
 use app\controller\CreateMapController;
 use app\controller\LogoutCompainController;
 use app\controller\GetMapController;
-use app\controller\ExitMapController;
+use app\controller\ExitToDashboardMasterController;
 use app\controller\GetCompainTokenController;
 use app\controller\DashboardPlayerCompainController;
 use app\controller\GetActiveMapController;
+use app\controller\DashboardMasterTokenController;
 
 
 
@@ -53,10 +54,11 @@ class Router {
             '/company-connect/' => DashboardPlayerCompainController::class, //переход на страницу ожидания компании игрока
             '/map-image' => GetMapController::class, //вспомогательный процесс контроллера для получения фоновой картинки для карты боя
             '/get-map' => GetMapController::class, //переход на карту боя
-            '/exit-map' => ExitMapController::class,
+            '/exit-to-dashboard-master-compain' => ExitToDashboardMasterController::class,
              '/get-active-token' => GetCompainTokenController::class, //копирование токена компании мастером из сессии для рассылки игрокам и авторизации в компании
              '/connect_player_code' => ConnectPlayerController::class, //подключение игрока по токену компании
-             '/get-active-map/' => GetActiveMapController::class //ЭТОТ КОНТРОЛЛЕР СРАБАТЫВАЕТ ПОСЛЕ ТОГО КАК ПУБЛИКУЕТСЯ СОБЫТИЕ О СМЕНЕ КАРТЫ В БД => НАЧАЛО ЦЕПОЧКИ В ChangeActiveMapController
+             '/get-active-map/' => GetActiveMapController::class, //ЭТОТ КОНТРОЛЛЕР СРАБАТЫВАЕТ ПОСЛЕ ТОГО КАК ПУБЛИКУЕТСЯ СОБЫТИЕ О СМЕНЕ КАРТЫ В БД => НАЧАЛО ЦЕПОЧКИ В ChangeActiveMapController
+             '/admin-dashboard-create-token' => DashboardMasterTokenController::class
         ]
     ];
     }
