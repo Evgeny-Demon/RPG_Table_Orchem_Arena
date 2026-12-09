@@ -29,9 +29,20 @@ $_POST['size']; // "small" или "big"
 // */
 
     public function createToken($active_compain_ID, $active_compain_name, $master_ID): void {
+        //проверяем -- если имя уже существует в БД в активной компании, то база выкинет ошибку, которую мы перехватим
+        try {
         $this->setTokenToDB($active_compain_ID, $master_ID);
         $this->setFile($active_compain_name);
 
+        } catch (\PDOException $e) {
+            if ($e->getCode() === '23505') {
+            echo 'Такой токен уже существует';
+            return;
+            }
+
+            throw $e;
+        }
+        
     }
 
     private function setTokenToDB($active_compain_ID, $master_ID): void {
@@ -70,6 +81,16 @@ $_POST['size']; // "small" или "big"
     }
 
     private function deleteTokenFromDB($active_compain_name): void {
+
+    }
+
+    public function selectTokenFromDB($active_compain_ID) : array {
+        $sql = "select token_id, token_name, token_root_id, hp, size from table_arena.tokens
+        where game_id = :game_id order by 1 asc";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':game_id' => $active_compain_ID]);
+        $array_token = $stmt->fetchAll();
+        return $array_token;
 
     }
 }

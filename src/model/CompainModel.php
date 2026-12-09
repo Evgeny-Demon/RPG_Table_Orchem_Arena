@@ -373,8 +373,6 @@ file_put_contents($filePathView, $contentChatView);
 
     </div>
 
-</body>
-</html>
 HTML;
 
     file_put_contents($filePath, $content); 

@@ -273,3 +273,154 @@ body {
         grid-column: auto;
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* АРСЕНАЛ ТОКЕНОВ */
+
+.tokens-section {
+    width: min(94%, 1250px);
+    margin: 25px auto;
+    padding: 15px;
+
+    border: 1px solid rgba(50, 46, 39, 0.55);
+    background: rgba(25, 23, 20, 0.045);
+}
+
+.tokens-section h2 {
+    margin-bottom: 15px;
+
+    color: var(--ink);
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+/* СЕТКА */
+
+.tokens-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 12px;
+}
+
+/* КАРТОЧКА */
+
+.token-card {
+    min-width: 0;
+    padding: 8px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    border: 1px solid var(--line);
+    background: rgba(25, 23, 20, 0.055);
+
+    transition: background 0.2s;
+}
+
+.token-card:hover {
+    background: rgba(25, 23, 20, 0.12);
+}
+
+/* ИЗОБРАЖЕНИЕ */
+
+.token-card img {
+    display: block;
+    width: 90px;
+    height: 90px;
+    object-fit: cover;
+
+    border: 2px solid var(--line);
+    border-radius: 50%;
+    background: var(--paper-light);
+}
+
+/* ИНФОРМАЦИЯ */
+
+.token-card h3 {
+    width: 100%;
+    margin-top: 8px;
+
+    color: var(--ink);
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    font-weight: 600;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.token-card p {
+    margin: 5px 0 8px;
+
+    color: var(--ink-soft);
+    font-family: 'EB Garamond', serif;
+    font-size: 15px;
+}
+
+/* УДАЛЕНИЕ */
+
+.token-card form {
+    width: 100%;
+    margin-top: auto;
+}
+
+.token-card button {
+    width: 100%;
+    min-height: 25px;
+    padding: 3px 5px;
+
+    border: 1px solid var(--line);
+    background: rgba(25, 23, 20, 0.08);
+
+    color: var(--ink);
+    font-family: 'Cinzel', serif;
+    font-size: 8px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+}
+
+.token-card button:hover {
+    background: var(--ink-soft);
+    color: var(--paper-light);
+}
+
+/* АДАПТИВНОСТЬ */
+
+@media (max-width: 1000px) {
+    .tokens-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 650px) {
+    .tokens-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 450px) {
+    .tokens-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+}
