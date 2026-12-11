@@ -59,6 +59,7 @@
                     <input type="hidden" name="action_id" value="delete-token">
                     <input type="hidden" name="token_id"
                            value="<?= (int)$token['token_id'] ?>">
+                    <input type="hidden" name="token_name" value="<?= (string)$tokenName ?>">
                     <button type="submit">Удалить</button>
                 </form>
 

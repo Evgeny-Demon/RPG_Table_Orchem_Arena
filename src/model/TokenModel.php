@@ -75,12 +75,21 @@ $_POST['size']; // "small" или "big"
         move_uploaded_file($tmp_name, $path);
     }
 
-    public function deleteToken($active_compain_name): void {
-        $this->deleteTokenFromDB($active_compain_name);
-
+    public function deleteToken($token_name, $token_id, $active_compain_name): void {
+        foreach(ALLOWED_FILE_TYPES as $type) {
+            $needType = str_replace('image/', '', $type);
+            if(is_file($pathImg = COMPAIN_DIR . '/' . $active_compain_name . '/tokens/' . $token_name . '.' . $needType)) {
+                unlink($pathImg);
+                break;
+            }
+        }
+        $this->deleteTokenFromDB($token_id);
     }
 
-    private function deleteTokenFromDB($active_compain_name): void {
+    private function deleteTokenFromDB($token_id): void {
+        $sql = 'DELETE FROM table_arena.tokens WHERE token_id = :token_id';
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':token_id' => $token_id]);
 
     }
 

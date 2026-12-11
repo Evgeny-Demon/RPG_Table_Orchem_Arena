@@ -14,6 +14,7 @@ use app\controller\CompainDelController;
 use app\controller\DeleteMapController;
 use app\controller\ChangeActiveMapController;
 use app\controller\CreateTokenController;
+use app\controller\DeleteTokenController;
 
 //контролллер для аджакс запросов чата
 use app\controller\ChatController;
@@ -47,7 +48,8 @@ class Router {
             'write-chat' => ChatController::class, //обработка ajax запроса с фронтенда
             'get-history-chat' => ChatController::class, //аджакс запрос на поднятие истории чата
             'change_active_map' => ChangeActiveMapController::class, //НАЧАЛО ЦЕПОЧКИ -- приводит к переключению карты у игроков
-            'create-token' => CreateTokenController::class
+            'create-token' => CreateTokenController::class,
+            'delete-token' => DeleteTokenController::class
         ],
         'GET' => [
             '/exit' => LogoutController::class,
