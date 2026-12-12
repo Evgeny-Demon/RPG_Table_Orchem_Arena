@@ -1,66 +1,99 @@
+document.addEventListener('DOMContentLoaded', () => {
+    const map  = document.querySelector('.map');
+    const grid = document.querySelector('.grid');
+    if (!map || !grid) return;
 
-(() => {
-    const mapElement = document.querySelector('.map');
-    const background = document.getElementById('mapBackground');
+    const cells = [...grid.querySelectorAll('.cell')];
 
-    if (!mapElement || !background) {
-        console.error('Map or background image not found');
-        return;
+    // --- Авто-разметка сетки координатами (работает для любого размера) ---
+    const cols = window.getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+    const cellSize = cells[0] ? cells[0].offsetWidth : 50;
+    cells.forEach((cell, i) => {
+        cell.dataset.row = Math.floor(i / cols);
+        cell.dataset.col = i % cols;
+    });
+    const maxRow = Math.ceil(cells.length / cols);
+
+    let selected = null;
+
+    // --- Спавн токена на карту ---
+    function placeToken(data, row, col) {
+        const t = document.createElement('div');
+        t.className = 'token';
+        t.dataset.tokenId = data.id;
+        t.dataset.row = row;
+        t.dataset.col = col;
+        if (data.src) t.style.backgroundImage = `url('${data.src}')`;
+
+        const size = 40; // при желании масштабируй от data.size (small/medium/large)
+        t.style.width = t.style.height = size + 'px';
+        const off = (cellSize - size) / 2;
+        t.style.top  = (row * cellSize + off) + 'px';
+        t.style.left = (col * cellSize + off) + 'px';
+
+        map.appendChild(t);
+        return t;
     }
 
-    let x = 0;
-    let y = 0;
-    let scale = 1;
-
-    let dragging = false;
-    let startX = 0;
-    let startY = 0;
-    let initialX = 0;
-    let initialY = 0;
-
-    function updateMap() {
-        background.style.transform =
-            `translate(${x}px, ${y}px) scale(${scale})`;
-    }
-
-    mapElement.addEventListener('pointerdown', (event) => {
-        if (event.button !== 0) return;
-
-        if (event.target.closest('.token')) return;
-
-        dragging = true;
-        startX = event.clientX;
-        startY = event.clientY;
-        initialX = x;
-        initialY = y;
-
-        mapElement.setPointerCapture(event.pointerId);
-        background.style.cursor = 'grabbing';
+    // --- Drag & Drop: библиотека -> карта ---
+    document.querySelectorAll('.token-card').forEach(card => {
+        card.addEventListener('dragstart', e => {
+            e.dataTransfer.setData('application/json', JSON.stringify({
+                id:   card.dataset.tokenId,
+                src:  card.dataset.tokenSrc,
+                size: card.dataset.tokenSize
+            }));
+            e.dataTransfer.effectAllowed = 'copy';
+        });
     });
 
-    mapElement.addEventListener('pointermove', (event) => {
-        if (!dragging) return;
+    cells.forEach(cell => {
+        cell.addEventListener('dragover', e => {
+            e.preventDefault();
+            cell.classList.add('drag-over');
+        });
+        cell.addEventListener('dragleave', () => cell.classList.remove('drag-over'));
+        cell.addEventListener('drop', e => {
+            e.preventDefault();
+            cell.classList.remove('drag-over');
+            const raw = e.dataTransfer.getData('application/json');
+            if (!raw) return;
 
-        x = initialX + event.clientX - startX;
-        y = initialY + event.clientY - startY;
-
-        updateMap();
+            const t = placeToken(JSON.parse(raw), +cell.dataset.row, +cell.dataset.col);
+            select(t);
+            // TODO: отправить в БД / Centrifugo: t.dataset.tokenId, row, col
+        });
     });
 
-    function stopDragging() {
-        dragging = false;
-        background.style.cursor = 'grab';
+    // --- Выбор токена кликом ---
+    function select(t) {
+        if (selected) selected.classList.remove('selected');
+        selected = t;
+        if (selected) selected.classList.add('selected');
     }
 
-    mapElement.addEventListener('pointerup', stopDragging);
-    mapElement.addEventListener('pointercancel', stopDragging);
+    map.addEventListener('click', e => {
+        if (e.target.classList.contains('token')) select(e.target);
+        else select(null);
+    });
 
-    mapElement.addEventListener('wheel', (event) => {
-        event.preventDefault();
+    // --- Перемещение стрелками ---
+    document.addEventListener('keydown', e => {
+        if (!selected) return;
+        const dir = { ArrowUp: [-1,0], ArrowDown: [1,0], ArrowLeft: [0,-1], ArrowRight: [0,1] }[e.key];
+        if (!dir) return;
+        e.preventDefault();
 
-        const factor = event.deltaY < 0 ? 1.1 : 0.9;
-        scale = Math.max(0.5, Math.min(3, scale * factor));
+        const row = +selected.dataset.row + dir[0];
+        const col = +selected.dataset.col + dir[1];
+        if (row < 0 || row >= maxRow || col < 0 || col >= cols) return; // за краем не пускаем
 
-        updateMap();
-    }, { passive: false });
-})();
+        selected.dataset.row = row;
+        selected.dataset.col = col;
+        const off = (cellSize - 40) / 2;
+        selected.style.top  = (row * cellSize + off) + 'px';
+        selected.style.left = (col * cellSize + off) + 'px';
+
+        // TODO: сюда же — отправка новых координат через Centrifugo
+    });
+});

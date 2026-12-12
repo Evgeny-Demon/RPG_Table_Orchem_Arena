@@ -30,7 +30,7 @@ class Request {
     }
 
     public function getRequestKey($key): mixed {
-        return $this->post[$key] ?? null;
+        return $this->get[$key] ?? $this->post[$key] ?? null;
     }
 
     public function getPath(): string {

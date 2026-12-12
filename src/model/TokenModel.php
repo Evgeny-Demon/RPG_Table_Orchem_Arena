@@ -97,7 +97,7 @@ $_POST['size']; // "small" или "big"
         $sql = "select token_id, token_name, token_root_id, hp, size from table_arena.tokens
         where game_id = :game_id order by 1 asc";
         $stmt = $this->db->prepare($sql);
-        $stmt->execute([':game_id' => $active_compain_ID]);
+        $stmt->execute([':game_id' => (int)$active_compain_ID]);
         $array_token = $stmt->fetchAll();
         return $array_token;
 

@@ -87,6 +87,11 @@ class MapModel {
         <button type="button" id="changeActiveMapBtn">Cделать карту активной</button>
         </div>
 
+         <div class="topbar-center">
+        <input type="hidden" id="map_file" value="{$nameMap}">
+        <button type="button" id="getTokensForGame">Поднять библиотеку токенов</button>
+        </div>
+
         <a href="/exit-to-dashboard-master-compain">Выйти из карты</a>
         {$masterRootEnd}
         {$playerRoot}
@@ -94,6 +99,8 @@ class MapModel {
         {$playerRootEnd}
         <script src="https://unpkg.com/centrifuge@5.4.0/dist/centrifuge.js"></script>
         <script src="/assets/js/change-active-map.js" defer></script>
+        <script src="/assets/js/tokens-inventory.js"></script>
+        <script src="/assets/js/get-tokens-for-game.js" defer></script>
         
         </header>
 HTML;
@@ -110,6 +117,7 @@ HTML;
 
     <link rel="stylesheet" href="/assets/css/map.css">
     
+
     <script src="/assets/js/token.js" defer></script>
     <script src="/assets/js/map-controls.js" defer></script>
 </head>
@@ -135,10 +143,9 @@ HTML;
     "
         >
          {$stringTotalCells}
-        </div>
-
-        <div class="token" id="token"></div>
+        </div> 
     </div>
+    <div id="tokens-slot"></div>
 </body>
 </html>
 HTML;

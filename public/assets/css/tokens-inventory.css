@@ -1,0 +1,70 @@
+.tokens-inventory {
+    display: inline-block;
+    background: #2a2825;
+    border: 1px solid #46433d;
+    padding: 15px;
+    margin-top: 20px;
+}
+
+.tokens-inventory-title {
+    margin: 0 0 15px 0;
+    color: #1c1b19;
+    font-family: 'Cinzel', serif;
+    font-size: 16px;
+}
+
+.tokens-inventory-grid {
+    display: grid;
+    gap: 10px;
+}
+
+.token-inventory-cell {
+    width: 80px;
+    height: 80px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: grab;
+    position: relative;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 4px;
+}
+
+.token-inventory-cell__img {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    pointer-events: none;
+    object-fit: cover;
+}
+
+.token-inventory-cell__placeholder {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    background: #ff4444;
+}
+
+.token-inventory-cell__hp {
+    position: absolute;
+    bottom: 3px;
+    right: 3px;
+    background: rgba(0, 0, 0, 0.9);
+    color: #fff;
+    font-size: 11px;
+    padding: 2px 5px;
+    border-radius: 4px;
+    pointer-events: none;
+    font-weight: bold;
+}
+
+/* Подсветка ячейки при dragover */
+.cell.drag-hover {
+    background: rgba(255, 215, 0, 0.4);
+}
+
+/* Выделение выбранного токена */
+.placed-token--selected {
+    outline: 3px solid #ffd700;
+}

@@ -5,15 +5,24 @@ use app\contracts\ControllerInterface;
 
 use app\core\Request;
 use app\core\Session;
+use app\model\TokenModel;
+use app\core\Database;
 
 class GetMapController implements ControllerInterface {
 
     private object $session;
     private object $request;
+    
+
+    private TokenModel $model;
+    private \PDO $db;
 
     public function __construct() {
         $this->session = new Session();
         $this->request = new Request();
+        $this->model = new TokenModel();
+        $this->db = New Database()->connectDataBase();
+
     }
 
     public function handle() : void {
@@ -31,8 +40,19 @@ class GetMapController implements ControllerInterface {
         $path = \VIEW_COMPAIN_DIR . $companyName . '/maps-view/' . $mapName;
         require_once $path;
 
+        /*//временный код для теста перетаскивания токенов --------------------//////
+        $companyID = $this->session->get()['active_compain_id'];
+        $active_compain_name = $companyName;
+        $array_tokens = $this->model->selectTokenFromDB($companyID);
+        require_once dirname(__DIR__) . '/view/tokenListIngame.php';
+        //конец временного кода --------------------------------------------///////////////*/
+
         //подключение чата
         require_once COMPAIN_DIR . '/' . $companyName . '/chat-view/chat.php';
+
+
+
+        
     }
 
 

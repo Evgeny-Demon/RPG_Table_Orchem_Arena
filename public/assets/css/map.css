@@ -118,3 +118,41 @@
 body {
     background-color: #77746e;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* Токен должен перекрывать сетку и ловить клики */
+.token {
+    pointer-events: auto;
+    transition: top 0.25s ease, left 0.25s ease;
+}
+
+.token.selected {
+    outline: 3px solid #ffd700;
+    z-index: 5;
+}
+
+/* Подсветка ячейки при перетаскивании над ней */
+.cell {
+    pointer-events: auto; 
+}
+
+.cell.drag-over {
+    background: rgba(255, 215, 0, 0.35);
+}
+
+
+.token-card img {
+    pointer-events: none;
+}
