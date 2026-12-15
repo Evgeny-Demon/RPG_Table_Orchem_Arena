@@ -1,21 +1,11 @@
 {
-    "log": {
-        "level": "debug"
-    },
+    "log": {"level": "debug"},
     "client": {
-        "allowed_origins": [
-            "http://localhost:8081"
-        ],
+        "allowed_origins": ["http://localhost:8081"],
         "allow_anonymous_connect_without_token": true,
-        "insecure": true
+        "insecure": true,
+        "allowed_channels": ["*"]
     },
-    "http_api": {
-        "key": "orchem_dev_api_key"
-    },
-
-    "health": {
-    "enabled": true
-    }
-  
+    "http_api": {"key": "orchem_dev_api_key"},
+    "health": {"enabled": true}
 }
-

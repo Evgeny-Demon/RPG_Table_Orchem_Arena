@@ -38,14 +38,32 @@ class GetMapController implements ControllerInterface {
         $companyName = $this->session->get()['active_compain_name'];
         $mapName = $this->request->getRequestGet()['name'];
         $path = \VIEW_COMPAIN_DIR . $companyName . '/maps-view/' . $mapName;
+
+        $placedTokens = $this->model->selectPlacedTokens($this->session->get()['active_compain_id']);
+
+        if (!empty($placedTokens)) {
+    foreach ($placedTokens as &$t) {
+        $src = '';
+        $name = $t['token_name'] ?? '';
+        if ($name !== '') {
+            $tokenDir = rtrim(COMPAIN_DIR, '/') . '/' . ($_SESSION['active_compain_name'] ?? '') . '/tokens/';
+            foreach (['jpg', 'jpeg', 'png', 'webp'] as $ext) {
+                $candidate = $tokenDir . $name . '.' . $ext;
+                if (is_file($candidate) && is_readable($candidate)) {
+                    $mime = $ext === 'jpg' ? 'jpeg' : $ext;
+                    $src = 'data:image/' . $mime . ';base64,' . base64_encode(file_get_contents($candidate));
+                    break;
+                }
+            }
+        }
+        $t['token_src'] = $src;
+    }
+    unset($t);
+}
+        
         require_once $path;
 
-        /*//временный код для теста перетаскивания токенов --------------------//////
-        $companyID = $this->session->get()['active_compain_id'];
-        $active_compain_name = $companyName;
-        $array_tokens = $this->model->selectTokenFromDB($companyID);
-        require_once dirname(__DIR__) . '/view/tokenListIngame.php';
-        //конец временного кода --------------------------------------------///////////////*/
+
 
         //подключение чата
         require_once COMPAIN_DIR . '/' . $companyName . '/chat-view/chat.php';

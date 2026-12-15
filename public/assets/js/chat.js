@@ -144,3 +144,5 @@ sub.on('publication', function(ctx) {
 // Запуск
 sub.subscribe();
 centrifuge.connect();
+
+window.centrifuge = centrifuge;

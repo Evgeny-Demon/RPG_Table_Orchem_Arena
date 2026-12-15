@@ -9,24 +9,15 @@ class TokenModel {
 
     private Request $request;
     private object $db;
+    private object $centrifugo;
 
     public function __construct() {
         $this->request = new Request();
         $this->db = new Database()->connectDataBase();
+
+        $this->centrifugo = new \phpcent\Client("http://orchem-centrifugo:8000/api");
+        $this->centrifugo->setApiKey("orchem_dev_api_key");
     }
-
-    /*$_FILES['file']['name'];     // Имя файла
-$_FILES['file']['type'];     // MIME-тип (заявленный браузером)
-$_FILES['file']['tmp_name']; // Временный путь к файлу
-$_FILES['file']['error'];    // Код ошибки загрузки
-$_FILES['file']['size'];    // Размер в байтах*/
-
-/*$_POST['action_id']; // "create-token"
-$_POST['MAX_FILE_SIZE']; // "2000000"
-$_POST['name']; // Имя персонажа
-$_POST['HP']; // Количество здоровья
-$_POST['size']; // "small" или "big"
-// */
 
     public function createToken($active_compain_ID, $active_compain_name, $master_ID): void {
         //проверяем -- если имя уже существует в БД в активной компании, то база выкинет ошибку, которую мы перехватим
@@ -102,4 +93,51 @@ $_POST['size']; // "small" или "big"
         return $array_token;
 
     }
+
+    public function moveToken($token_id, $x, $y, $active_compain_ID) : void {
+        $this->setCoordinatsToken($token_id, $x, $y);
+        $newCoordinats = $this->getCoordinatsToken($token_id);
+        $newCoordinats['event_type'] = $this->request->getRequestKey('event_type');
+        $newCoordinats['map_file']   = $this->request->getRequestKey('map_file');
+        $row = $this->sendWS($newCoordinats, $active_compain_ID);
+        $this->sendJsonResponse();
+
+    }
+
+    private function setCoordinatsToken($token_id, $x, $y) : void {
+        $sql = 'UPDATE table_arena.tokens SET token_cordinats_x = :x, 
+        token_cordinats_y = :y where token_id = :id';
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':x' => (int)$x, ':y' => (int)$y, ':id' => (int)$token_id]);
+    }
+
+    public function getCoordinatsToken($token_id) : array { 
+        $sql = 'SELECT token_id, token_cordinats_x, token_cordinats_y
+        from table_arena.tokens where token_id = :id';
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':id' => (int)$token_id]);
+        return $array = $stmt->fetch();
+    }
+
+    public function sendWS(array $row, $active_compain_ID): void {
+    $this->centrifugo->publish((string)$active_compain_ID, $row);
+    }
+    
+
+    public function sendJsonResponse() : void {
+        header('Content-type: application/json; charset=utf-8');
+        echo json_encode(['status' => 'ok']);
+    }
+        ///////fffffffffffffffffff
+    public function selectPlacedTokens($gameId): array {
+    $sql = "SELECT token_id, token_name, token_cordinats_x, token_cordinats_y 
+            FROM table_arena.tokens 
+            WHERE game_id = :game_id 
+              AND token_cordinats_x IS NOT NULL 
+              AND token_cordinats_y IS NOT NULL
+            ORDER BY token_id ASC";
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute([':game_id' => (int)$gameId]);
+    return $stmt->fetchAll(\PDO::FETCH_ASSOC);
+}
 }

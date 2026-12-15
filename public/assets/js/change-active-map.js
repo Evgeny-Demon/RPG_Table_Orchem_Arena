@@ -90,7 +90,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Заменяем старую карту новой
             currentMap.replaceWith(newMap);
-            initializeToken();
+            document.querySelectorAll('.placed-token').forEach(token => {
+    // Навешиваем обработчики на серверные токены
+    token.addEventListener('dragstart', (e) => {
+        e.dataTransfer.setData('text/plain', JSON.stringify({
+            type: 'move',
+            id: token.dataset.tokenId,
+            src: token.dataset.tokenSrc
+        }));
+        e.dataTransfer.effectAllowed = 'move';
+        setTimeout(() => { token.style.opacity = '0.4'; }, 0);
+    });
+    token.addEventListener('dragend', () => { token.style.opacity = '1'; });
+});
 
             console.log('ACTIVE MAP SUCCESSFULLY REPLACED');
 

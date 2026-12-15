@@ -70,40 +70,60 @@ class MapModel {
         $playerRootEnd = '<?php endif; ?>';
 
         $toolbarContent = <<<HTML
-        <script>
-        const activeCompanyId ={$active_compain_id};
-        </script>
-        <header class="map-toolbar">
-        {$masterRoot}
-        <form action="/delete-map" method="POST">
-        <input type="hidden" name="action_id" value="delete-map">
-        <input type="hidden" name="map_file" value="{$nameMap}">
-        <input type="hidden" name="image_file" value="{$fileName}">
-        <button type="submit">Удалить карту</button>
-        </form>
+<script>
+const activeCompanyId ={$active_compain_id};
+</script>
+<input type="hidden" id="map_file" value="{$nameMap}">
+<header class="map-toolbar">
+{$masterRoot}
+<form action="/delete-map" method="POST">
+<input type="hidden" name="action_id" value="delete-map">
+<input type="hidden" name="map_file" value="{$nameMap}">
+<input type="hidden" name="image_file" value="{$fileName}">
+<button type="submit">Удалить карту</button>
+</form>
 
-        <div class="topbar-center">
-        <input type="hidden" id="map_file" value="{$nameMap}">
-        <button type="button" id="changeActiveMapBtn">Cделать карту активной</button>
-        </div>
+<div class="topbar-center">
+<button type="button" id="changeActiveMapBtn">Cделать карту активной</button>
+</div>
 
-         <div class="topbar-center">
-        <input type="hidden" id="map_file" value="{$nameMap}">
-        <button type="button" id="getTokensForGame">Поднять библиотеку токенов</button>
-        </div>
+<div class="topbar-center">
+<button type="button" id="getTokensForGame">Поднять библиотеку токенов</button>
+</div>
 
-        <a href="/exit-to-dashboard-master-compain">Выйти из карты</a>
-        {$masterRootEnd}
-        {$playerRoot}
-        <a href="/exit-compain">Выйти из компании</a>
-        {$playerRootEnd}
-        <script src="https://unpkg.com/centrifuge@5.4.0/dist/centrifuge.js"></script>
-        <script src="/assets/js/change-active-map.js" defer></script>
-        <script src="/assets/js/tokens-inventory.js"></script>
-        <script src="/assets/js/get-tokens-for-game.js" defer></script>
-        
-        </header>
+<a href="/exit-to-dashboard-master-compain">Выйти из карты</a>
+{$masterRootEnd}
+{$playerRoot}
+<a href="/exit-compain">Выйти из компании</a>
+{$playerRootEnd}
+<script src="https://unpkg.com/centrifuge@5.4.0/dist/centrifuge.js"></script>
+<script src="/assets/js/change-active-map.js" defer></script>
+<script src="/assets/js/tokens-inventory.js"></script>
+<script src="/assets/js/get-tokens-for-game.js" defer></script>
+</header>
 HTML;
+
+$tokensHtml = <<<'TOKEN'
+<?php if (!empty($placedTokens)): foreach ($placedTokens as $t):
+    $x = (int)($t['token_cordinats_x'] ?? 0);
+    $y = (int)($t['token_cordinats_y'] ?? 0);
+    $src = $t['token_src'] ?? '';
+?>
+<div class="placed-token"
+     data-token-id="<?= (int)($t['token_id'] ?? 0) ?>"
+     data-token-src="<?= htmlspecialchars($src, ENT_QUOTES, 'UTF-8') ?>"
+     data-row="<?= $y ?>"
+     data-col="<?= $x ?>"
+     draggable="true"
+     style="position:absolute;z-index:2;width:40px;height:40px;border-radius:50%;
+            top:<?= $y * 50 + 5 ?>px;left:<?= $x * 50 + 5 ?>px;
+            cursor:grab;user-select:none;background-size:cover;background-position:center;
+            background-repeat:no-repeat;transition:top .25s ease,left .25s ease;
+            <?= $src ? 'background-image:url(&quot;' . htmlspecialchars($src, ENT_QUOTES, 'UTF-8') . '&quot;);' : 'background-color:#ff4444;' ?>">
+</div>
+<?php endforeach; endif; ?>
+TOKEN;
+
         $mapWidth = $x * 50 + 2;
         $mapHeight = $y * 50 + 2;
         //генерация страницы по параметрам
@@ -117,9 +137,6 @@ HTML;
 
     <link rel="stylesheet" href="/assets/css/map.css">
     
-
-    <script src="/assets/js/token.js" defer></script>
-    <script src="/assets/js/map-controls.js" defer></script>
 </head>
 <body>
     {$toolbarContent}
@@ -144,7 +161,9 @@ HTML;
         >
          {$stringTotalCells}
         </div> 
+        {$tokensHtml}
     </div>
+    
     <div id="tokens-slot"></div>
 </body>
 </html>
