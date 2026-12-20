@@ -38,11 +38,11 @@ class TokenModel {
 
     private function setTokenToDB($active_compain_ID, $master_ID): void {
         $token_name = $this->request->getRequestKey('name');
-        $HP_score = $this->request->getRequestKey('HP');
+        $master_comment = $this->request->getRequestKey('master-comment');
         $size = $this->request->getRequestKey('size');
-        $sql = "INSERT INTO table_arena.tokens (game_id, token_root_id, token_name, hp, size) VALUES (:game_id, :token_root_id, :token_name, :hp, :size)";
+        $sql = "INSERT INTO table_arena.tokens (game_id, token_root_id, token_name, master_comment, size) VALUES (:game_id, :token_root_id, :token_name, :master_comment, :size)";
         $stmt = $this->db->prepare($sql);
-        $stmt->execute([':game_id' => $active_compain_ID, ':token_root_id' => $master_ID, ':token_name' => $token_name, ':hp' => $HP_score, ':size' => $size]);
+        $stmt->execute([':game_id' => $active_compain_ID, ':token_root_id' => $master_ID, ':token_name' => $token_name, ':master_comment' => $master_comment, ':size' => $size]);
     }
 
     private function setFile($active_compain_name) : void {
@@ -85,7 +85,7 @@ class TokenModel {
     }
 
     public function selectTokenFromDB($active_compain_ID) : array {
-        $sql = "select token_id, token_name, token_root_id, hp, size from table_arena.tokens
+        $sql = "select token_id, token_name, token_root_id, master_comment, size from table_arena.tokens
         where game_id = :game_id order by 1 asc";
         $stmt = $this->db->prepare($sql);
         $stmt->execute([':game_id' => (int)$active_compain_ID]);
@@ -128,7 +128,7 @@ class TokenModel {
         header('Content-type: application/json; charset=utf-8');
         echo json_encode(['status' => 'ok']);
     }
-        ///////fffffffffffffffffff
+    
     public function selectPlacedTokens($gameId): array {
     $sql = "SELECT token_id, token_name, token_cordinats_x, token_cordinats_y 
             FROM table_arena.tokens 
@@ -140,4 +140,12 @@ class TokenModel {
     $stmt->execute([':game_id' => (int)$gameId]);
     return $stmt->fetchAll(\PDO::FETCH_ASSOC);
 }
+
+    public function setComment($token_id, $comment) {
+    $sql = 'update table_arena.tokens set master_comment = :comment where token_id = :id';
+    $stmt = $this->db->prepare($sql);
+    $stmt->execute([':comment' => $comment, ':id' => $token_id]);
+    return $stmt;
+}
+
 }

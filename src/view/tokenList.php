@@ -53,7 +53,7 @@
 
                 <h3><?= $tokenName ?></h3>
 
-                <p>HP: <?= (int)$token['hp'] ?></p>
+                <p>Комментарий: <?= (string)$token['master_comment'] ?></p>
 
                 <form method="POST">
                     <input type="hidden" name="action_id" value="delete-token">

@@ -112,9 +112,9 @@ body {
     display: grid;
 
     grid-template-columns:
-        minmax(180px, 1.5fr)
-        minmax(180px, 1.5fr)
-        75px
+        minmax(60px, 1.2fr)
+        minmax(120px, 1.7fr)
+        minmax(300px, 3fr)
         110px
         auto;
 

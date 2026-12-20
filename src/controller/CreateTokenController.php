@@ -23,10 +23,12 @@ class CreateTokenController implements ControllerInterface {
         $active_compain_id = $this->session->get()['active_compain_id'];
         $master_id = $this->session->get()['id'];
         $active_compain_name = $this->session->get()['active_compain_name'];
+        
 
         $this->model->createToken($active_compain_id, $active_compain_name, $master_id);
         $array_tokens = $this->model->selectTokenFromDB($active_compain_id);
         require_once COMPAIN_DIR . '/' . $active_compain_name . '/token-view/token-admin.php';
         require_once dirname(__DIR__) . '/view/tokenList.php';
+        var_dump($_POST);
     }
 }

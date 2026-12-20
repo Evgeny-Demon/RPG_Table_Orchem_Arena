@@ -8,7 +8,7 @@
 
 .tokens-inventory-title {
     margin: 0 0 15px 0;
-    color: #1c1b19;
+    color: #d8d0c5;
     font-family: 'Cinzel', serif;
     font-size: 16px;
 }
@@ -19,52 +19,186 @@
 }
 
 .token-inventory-cell {
-    width: 80px;
-    height: 80px;
+    width: 110px;
+    min-height: 110px;
+    height: auto;
+    padding: 6px;
+    box-sizing: border-box;
     border: 1px solid rgba(255, 255, 255, 0.3);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: grab;
-    position: relative;
     background: rgba(0, 0, 0, 0.3);
     border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 4px;
+    cursor: grab;
+    position: relative;
 }
 
-.token-inventory-cell__img {
-    width: 70px;
-    height: 70px;
+.token-inventory-cell.token-inventory-cell--selected {
+    outline: 3px solid #ffd700;
+    outline-offset: 1px;
+    background: rgba(255, 215, 0, 0.15);
+    border-color: #ffd700;
+}
+
+.token-inventory-cell__img,
+.token-inventory-cell__placeholder {
+    width: 80px;
+    height: 80px;
+    flex: 0 0 80px;
     border-radius: 50%;
-    pointer-events: none;
     object-fit: cover;
+    pointer-events: none;
 }
 
 .token-inventory-cell__placeholder {
-    width: 70px;
-    height: 70px;
-    border-radius: 50%;
     background: #ff4444;
 }
 
-.token-inventory-cell__hp {
-    position: absolute;
-    bottom: 3px;
-    right: 3px;
-    background: rgba(0, 0, 0, 0.9);
-    color: #fff;
+.token-inventory-cell__name {
+    width: 100%;
+    box-sizing: border-box;
+    color: #ffd700;
+    font-family: 'Cinzel', serif;
     font-size: 11px;
-    padding: 2px 5px;
-    border-radius: 4px;
-    pointer-events: none;
     font-weight: bold;
+    text-align: center;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
-/* Подсветка ячейки при dragover */
+.token-inventory-cell__view {
+    width: 100%;
+}
+
+.token-inventory-cell__comment {
+    width: 100%;
+    box-sizing: border-box;
+    background: rgba(0, 0, 0, 0.85);
+    color: #fff;
+    font-size: 10px;
+    line-height: 1.25;
+    padding: 3px 4px;
+    border-radius: 3px;
+    font-weight: bold;
+    text-align: center;
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+}
+
+.token-inventory-cell__edit-btn {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    z-index: 3;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    line-height: 18px;
+    text-align: center;
+    font-size: 11px;
+    background: #46433d;
+    color: #e5e0d6;
+    border: 1px solid #6b6760;
+    border-radius: 3px;
+    cursor: pointer;
+    box-shadow: none;
+}
+
+.token-inventory-cell__edit-btn:hover {
+    background: #6b6760;
+    color: #fff;
+}
+
+.token-inventory-cell .token-inventory-cell__form {
+    display: none;
+    width: 100%;
+    box-sizing: border-box;
+    flex-direction: column;
+    gap: 3px;
+    margin: 0;
+    padding: 0;
+    cursor: default;
+}
+
+.token-inventory-cell.is-editing .token-inventory-cell__view,
+.token-inventory-cell.is-editing .token-inventory-cell__edit-btn {
+    display: none;
+}
+
+.token-inventory-cell.is-editing .token-inventory-cell__form {
+    display: flex;
+}
+
+.token-inventory-cell .token-inventory-cell__textarea {
+    display: block;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    resize: vertical !important;
+    min-height: 52px !important;
+    height: 52px !important;
+    margin: 0 !important;
+    padding: 3px 4px !important;
+    font-family: inherit !important;
+    font-size: 11px !important;
+    line-height: 1.25 !important;
+    color: #fff !important;
+    background: rgba(0, 0, 0, 0.85) !important;
+    border: 1px solid #6b6760 !important;
+    border-radius: 3px !important;
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+.token-inventory-cell .token-inventory-cell__textarea:focus {
+    border-color: #ffd700 !important;
+    background: rgba(0, 0, 0, 0.95) !important;
+}
+
+.token-inventory-cell__actions {
+    display: flex;
+    gap: 3px;
+    width: 100%;
+}
+
+.token-inventory-cell .token-inventory-cell__save,
+.token-inventory-cell .token-inventory-cell__cancel {
+    flex: 1 1 50%;
+    width: auto !important;
+    padding: 2px 4px !important;
+    font-size: 10px !important;
+    font-weight: bold;
+    background: #46433d !important;
+    color: #e5e0d6 !important;
+    border: 1px solid #6b6760 !important;
+    border-radius: 3px !important;
+    cursor: pointer;
+    box-shadow: none !important;
+}
+
+.token-inventory-cell .token-inventory-cell__save:hover,
+.token-inventory-cell .token-inventory-cell__cancel:hover {
+    background: #6b6760 !important;
+    color: #fff !important;
+}
+
+.token-inventory-cell .token-inventory-cell__save:disabled,
+.token-inventory-cell .token-inventory-cell__cancel:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
 .cell.drag-hover {
     background: rgba(255, 215, 0, 0.4);
 }
 
-/* Выделение выбранного токена */
 .placed-token--selected {
     outline: 3px solid #ffd700;
 }

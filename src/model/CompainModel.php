@@ -344,17 +344,13 @@ file_put_contents($filePathView, $contentChatView);
                 </div>
 
                 <div class="form-group">
-                    <label for="token-health">Здоровье</label>
-                    <input
-                        type="number"
-                        name="HP"
-                        id="token-health"
-                        placeholder="10"
-                        min="0"
-                        step="1"
-                        value="10"
-                        required
-                    >
+                    <label for="master-comment">Комментарий мастера</label>
+                    <textarea
+                    name="master-comment"
+                    id="master-comment"
+                    rows="3"
+                    placeholder="Как у него дела?"
+                ></textarea>
                 </div>
 
                 <div class="form-group">
@@ -372,7 +368,7 @@ file_put_contents($filePathView, $contentChatView);
         </section>
 
     </div>
-
+        <script src="/assets/js/token-placeholder.js"></script>
 HTML;
 
     file_put_contents($filePath, $content); 

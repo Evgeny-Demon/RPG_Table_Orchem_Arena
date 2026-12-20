@@ -11,6 +11,20 @@
     let selected = null;
     let MAP_FILE = '';
 
+    function syncLibSelection() {
+        if (typeof window.__syncTokenLibSelection === 'function') {
+            window.__syncTokenLibSelection();
+        }
+    }
+
+    function clearSelectedToken() {
+        if (!selected) return;
+        selected.style.outline = '';
+        selected.classList.remove('placed-token--selected');
+        selected = null;
+        syncLibSelection();
+    }
+
     function attachTokenHandlers(token) {
         token.addEventListener('dragstart', (e) => {
             e.dataTransfer.setData('text/plain', JSON.stringify({
@@ -24,9 +38,14 @@
         token.addEventListener('dragend', () => { token.style.opacity = '1'; });
         token.addEventListener('click', (e) => {
             e.stopPropagation();
-            if (selected) selected.style.outline = '';
+            if (selected && selected !== token) {
+                selected.style.outline = '';
+                selected.classList.remove('placed-token--selected');
+            }
             selected = token;
             selected.style.outline = '3px solid #ffd700';
+            selected.classList.add('placed-token--selected');
+            syncLibSelection();
         });
     }
 
@@ -74,7 +93,14 @@
         const y = +data.token_cordinats_y;
 
         if (data.event_type === 'remove') {
-            map.querySelector(`.placed-token[data-token-id="${data.token_id}"]`)?.remove();
+            const existing = map.querySelector(`.placed-token[data-token-id="${data.token_id}"]`);
+            if (existing) {
+                if (selected === existing) {
+                    selected = null;
+                    syncLibSelection();
+                }
+                existing.remove();
+            }
             return;
         }
 
@@ -139,9 +165,8 @@
         document.querySelectorAll('.placed-token').forEach(attachTokenHandlers);
 
         map.addEventListener('click', (e) => {
-            if (!e.target.closest('.placed-token') && selected) {
-                selected.style.outline = '';
-                selected = null;
+            if (!e.target.closest('.placed-token')) {
+                clearSelectedToken();
             }
         });
     }
@@ -149,7 +174,6 @@
     document.addEventListener('DOMContentLoaded', () => {
         initMapScripts();
 
-        // авто-переинициализация при смене карты (новый .map или новые .cell)
         const obs = new MutationObserver(() => {
             const live = document.querySelector('.map');
             if (!live) return;
@@ -205,4 +229,175 @@
         applyTokenEvent(ctx.data);
     });
     syncChannel.subscribe();
+})();
+
+
+(function () {
+    'use strict';
+
+    if (window.__tokenCommentEditBound) return;
+    window.__tokenCommentEditBound = true;
+
+    document.addEventListener('mousedown', function (e) {
+        if (e.target && e.target.closest && e.target.closest('.token-inventory-cell__edit-btn, .token-inventory-cell__form')) {
+            e.stopPropagation();
+        }
+    }, true);
+
+    document.addEventListener('click', function (e) {
+        var btn = e.target && e.target.closest ? e.target.closest('.token-inventory-cell__edit-btn') : null;
+        if (!btn) return;
+        e.preventDefault();
+        e.stopPropagation();
+
+        var cell = btn.closest('.token-inventory-cell');
+        if (!cell) return;
+
+        cell.classList.add('is-editing');
+        cell.setAttribute('draggable', 'false');
+
+        var ta = cell.querySelector('.token-inventory-cell__textarea');
+        if (ta) {
+            ta.focus();
+            ta.setSelectionRange(ta.value.length, ta.value.length);
+        }
+    }, true);
+
+    document.addEventListener('click', function (e) {
+        var btn = e.target && e.target.closest ? e.target.closest('.token-inventory-cell__cancel') : null;
+        if (!btn) return;
+        e.preventDefault();
+        e.stopPropagation();
+
+        var cell = btn.closest('.token-inventory-cell');
+        if (!cell) return;
+
+        cell.classList.remove('is-editing');
+        cell.setAttribute('draggable', 'true');
+
+        var ta = cell.querySelector('.token-inventory-cell__textarea');
+        if (ta) ta.value = cell.dataset.tokenComment || '';
+    }, true);
+
+    document.addEventListener('submit', function (e) {
+        var form = e.target;
+        if (!form || !form.classList || !form.classList.contains('token-inventory-cell__form')) return;
+
+        e.preventDefault();
+        e.stopPropagation();
+
+        var cell = form.closest('.token-inventory-cell');
+        if (!cell) return;
+
+        var ta = form.querySelector('textarea[name="text"]');
+        var saveBtn = form.querySelector('.token-inventory-cell__save');
+        var cancelBtn = form.querySelector('.token-inventory-cell__cancel');
+        if (!ta) return;
+
+        var text = ta.value;
+        var origSave = saveBtn ? saveBtn.textContent : 'OK';
+        if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = '...'; }
+        if (cancelBtn) cancelBtn.disabled = true;
+
+        var fd = new FormData(form);
+        var url = form.getAttribute('action') || window.location.href;
+
+        fetch(url, {
+            method: 'POST',
+            body: fd,
+            credentials: 'same-origin',
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        })
+        .then(function (r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.text();
+        })
+        .then(function () {
+            cell.dataset.tokenComment = text;
+            var commentEl = cell.querySelector('.token-inventory-cell__comment');
+            if (commentEl) commentEl.textContent = text.trim() !== '' ? text : '—';
+
+            cell.classList.remove('is-editing');
+            cell.setAttribute('draggable', 'true');
+
+            if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = origSave; }
+            if (cancelBtn) cancelBtn.disabled = false;
+        })
+        .catch(function (err) {
+            console.error('[save-comment]', err);
+            if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Ошибка'; }
+            if (cancelBtn) cancelBtn.disabled = false;
+            setTimeout(function () {
+                if (saveBtn) saveBtn.textContent = origSave;
+            }, 1500);
+        });
+    }, true);
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' || !e.ctrlKey) return;
+        var ta = e.target;
+        if (!ta || !ta.classList || !ta.classList.contains('token-inventory-cell__textarea')) return;
+        e.preventDefault();
+        var form = ta.closest('form');
+        if (!form) return;
+        if (form.requestSubmit) form.requestSubmit();
+        else form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    }, true);
+})();
+
+
+(function () {
+    'use strict';
+
+    if (window.__tokenLibSelectionSync) return;
+    window.__tokenLibSelectionSync = true;
+
+    var syncing = false;
+
+    function syncSelected() {
+        if (syncing) return;
+        syncing = true;
+
+        var selectedEl = document.querySelector('.placed-token--selected');
+        var id = selectedEl ? selectedEl.dataset.tokenId : null;
+
+        document.querySelectorAll('.token-inventory-cell').forEach(function (cell) {
+            var on = !!id && cell.dataset.tokenId === id;
+            if (cell.classList.contains('token-inventory-cell--selected') !== on) {
+                cell.classList.toggle('token-inventory-cell--selected', on);
+            }
+        });
+
+        syncing = false;
+    }
+
+    window.__syncTokenLibSelection = syncSelected;
+
+    var mapEl = document.querySelector('.map');
+    if (mapEl) {
+        new MutationObserver(function () {
+            setTimeout(syncSelected, 0);
+        }).observe(mapEl, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+    }
+
+    var slot = document.getElementById('tokens-slot');
+    if (slot) {
+        new MutationObserver(function () {
+            setTimeout(syncSelected, 0);
+        }).observe(slot, { childList: true, subtree: true });
+    }
+
+    new MutationObserver(function () {
+        setTimeout(syncSelected, 0);
+    }).observe(document.body, { childList: true, subtree: true });
+
+    document.addEventListener('click', function () {
+        setTimeout(syncSelected, 0);
+    }, true);
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', syncSelected);
+    } else {
+        syncSelected();
+    }
 })();
