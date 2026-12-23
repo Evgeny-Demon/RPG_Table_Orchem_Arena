@@ -71,24 +71,11 @@
     text-overflow: ellipsis;
 }
 
-.token-inventory-cell__view {
-    width: 100%;
-}
-
-.token-inventory-cell__comment {
-    width: 100%;
-    box-sizing: border-box;
-    background: rgba(0, 0, 0, 0.85);
-    color: #fff;
-    font-size: 10px;
-    line-height: 1.25;
-    padding: 3px 4px;
-    border-radius: 3px;
-    font-weight: bold;
-    text-align: center;
-    white-space: pre-wrap;
-    word-break: break-word;
-    overflow-wrap: anywhere;
+/* Комментарий в карточке скрыт — он виден только в блокноте */
+.token-inventory-cell__view,
+.token-inventory-cell__comment,
+.token-inventory-cell__form {
+    display: none !important;
 }
 
 .token-inventory-cell__edit-btn {
@@ -96,12 +83,12 @@
     top: 4px;
     right: 4px;
     z-index: 3;
-    width: 20px;
-    height: 20px;
+    width: 22px;
+    height: 22px;
     padding: 0;
-    line-height: 18px;
+    line-height: 20px;
     text-align: center;
-    font-size: 11px;
+    font-size: 12px;
     background: #46433d;
     color: #e5e0d6;
     border: 1px solid #6b6760;
@@ -115,90 +102,151 @@
     color: #fff;
 }
 
-.token-inventory-cell .token-inventory-cell__form {
-    display: none;
-    width: 100%;
-    box-sizing: border-box;
-    flex-direction: column;
-    gap: 3px;
-    margin: 0;
-    padding: 0;
-    cursor: default;
-}
-
-.token-inventory-cell.is-editing .token-inventory-cell__view,
-.token-inventory-cell.is-editing .token-inventory-cell__edit-btn {
-    display: none;
-}
-
-.token-inventory-cell.is-editing .token-inventory-cell__form {
-    display: flex;
-}
-
-.token-inventory-cell .token-inventory-cell__textarea {
-    display: block;
-    width: 100% !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
-    box-sizing: border-box !important;
-    resize: vertical !important;
-    min-height: 52px !important;
-    height: 52px !important;
-    margin: 0 !important;
-    padding: 3px 4px !important;
-    font-family: inherit !important;
-    font-size: 11px !important;
-    line-height: 1.25 !important;
-    color: #fff !important;
-    background: rgba(0, 0, 0, 0.85) !important;
-    border: 1px solid #6b6760 !important;
-    border-radius: 3px !important;
-    outline: none !important;
-    box-shadow: none !important;
-}
-
-.token-inventory-cell .token-inventory-cell__textarea:focus {
-    border-color: #ffd700 !important;
-    background: rgba(0, 0, 0, 0.95) !important;
-}
-
-.token-inventory-cell__actions {
-    display: flex;
-    gap: 3px;
-    width: 100%;
-}
-
-.token-inventory-cell .token-inventory-cell__save,
-.token-inventory-cell .token-inventory-cell__cancel {
-    flex: 1 1 50%;
-    width: auto !important;
-    padding: 2px 4px !important;
-    font-size: 10px !important;
-    font-weight: bold;
-    background: #46433d !important;
-    color: #e5e0d6 !important;
-    border: 1px solid #6b6760 !important;
-    border-radius: 3px !important;
-    cursor: pointer;
-    box-shadow: none !important;
-}
-
-.token-inventory-cell .token-inventory-cell__save:hover,
-.token-inventory-cell .token-inventory-cell__cancel:hover {
-    background: #6b6760 !important;
-    color: #fff !important;
-}
-
-.token-inventory-cell .token-inventory-cell__save:disabled,
-.token-inventory-cell .token-inventory-cell__cancel:disabled {
-    opacity: 0.6;
-    cursor: wait;
-}
-
 .cell.drag-hover {
     background: rgba(255, 215, 0, 0.4);
 }
 
 .placed-token--selected {
     outline: 3px solid #ffd700;
+}
+
+/* === Окно-блокнот редактирования комментария === */
+.token-notepad-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    z-index: 20000;
+}
+
+.token-notepad {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 560px;
+    max-width: calc(100vw - 40px);
+    max-height: calc(100vh - 40px);
+    background: #2a2825;
+    border: 1px solid #46433d;
+    border-radius: 6px;
+    box-shadow: 0 16px 50px rgba(0, 0, 0, 0.85);
+    z-index: 20001;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    color: #e5e0d6;
+}
+
+.token-notepad__head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    background: #211f1c;
+    border-bottom: 1px solid #46433d;
+    border-radius: 6px 6px 0 0;
+    cursor: move;
+    user-select: none;
+}
+
+.token-notepad__avatar {
+    width: 56px;
+    height: 56px;
+    flex: 0 0 56px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #ff4444;
+}
+
+.token-notepad__title {
+    flex: 1 1 auto;
+    min-width: 0;
+    color: #ffd700;
+    font-family: 'Cinzel', serif;
+    font-size: 16px;
+    font-weight: bold;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.token-notepad__close {
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    line-height: 24px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: bold;
+    background: #46433d;
+    color: #e5e0d6;
+    border: 1px solid #6b6760;
+    border-radius: 3px;
+    cursor: pointer;
+}
+
+.token-notepad__close:hover {
+    background: #6b6760;
+    color: #fff;
+}
+
+.token-notepad__body {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.token-notepad__textarea {
+    width: 100%;
+    min-height: 320px;
+    max-height: 60vh;
+    box-sizing: border-box;
+    resize: vertical;
+    padding: 10px;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.4;
+    color: #fff;
+    background: rgba(0, 0, 0, 0.85);
+    border: 1px solid #6b6760;
+    border-radius: 4px;
+    outline: none;
+}
+
+.token-notepad__textarea:focus {
+    border-color: #ffd700;
+    background: rgba(0, 0, 0, 0.95);
+}
+
+.token-notepad__actions {
+    display: flex;
+    gap: 8px;
+}
+
+.token-notepad__save,
+.token-notepad__cancel {
+    flex: 1 1 50%;
+    padding: 8px 10px;
+    font-size: 13px;
+    font-weight: bold;
+    background: #46433d;
+    color: #e5e0d6;
+    border: 1px solid #6b6760;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.token-notepad__save:hover,
+.token-notepad__cancel:hover {
+    background: #6b6760;
+    color: #fff;
+}
+
+.token-notepad__save:disabled,
+.token-notepad__cancel:disabled {
+    opacity: 0.6;
+    cursor: wait;
 }

@@ -63,10 +63,10 @@ class MapModel {
         //генерация кнопки удаления карты
         $active_compain_id = (string)$this->session->get()['active_compain_id'];
 
-        $masterRoot = '<?php if ($_SESSION["role_id"] == 1): ?>';
+        $masterRoot = '<?php if ($this->session->get()["role_id"] == 1): ?>';
         $masterRootEnd = '<?php endif; ?>';
 
-        $playerRoot = '<?php if ($_SESSION["role_id"] == 2): ?>';
+        $playerRoot = '<?php if ($this->session->get()["role_id"] == 2): ?>';
         $playerRootEnd = '<?php endif; ?>';
 
         $toolbarContent = <<<HTML

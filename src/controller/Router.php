@@ -17,6 +17,7 @@ use app\controller\CreateTokenController;
 use app\controller\DeleteTokenController;
 use app\controller\SaveTokenStateController;
 use app\controller\EditCommentTokenController;
+use app\controller\DelTokenFromMapController;
 
 //контролллер для аджакс запросов чата
 use app\controller\ChatController;
@@ -54,7 +55,8 @@ class Router {
             'create-token' => CreateTokenController::class,
             'delete-token' => DeleteTokenController::class,
             'save-token-state' => SaveTokenStateController::class,
-            'edit-comment-token' => EditCommentTokenController::class
+            'edit-comment-token' => EditCommentTokenController::class,
+            'del-token-from-map' => DelTokenFromMapController::class
         ],
         'GET' => [
             '/exit' => LogoutController::class,

@@ -47,6 +47,23 @@
             selected.classList.add('placed-token--selected');
             syncLibSelection();
         });
+        token.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+
+            fetch(window.location.pathname, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams({
+                    action_id: 'del-token-from-map',
+                    token_id: token.dataset.tokenId,
+                    map_file: MAP_FILE,
+                    event_type: 'move',
+                    token_cordinats_y: -1,
+                    token_cordinats_x: -1
+                })
+            });
+        });
     }
 
     function placeToken(td, row, col) {
@@ -92,7 +109,8 @@
         const x = +data.token_cordinats_x;
         const y = +data.token_cordinats_y;
 
-        if (data.event_type === 'remove') {
+        // Удаление: либо явный event_type 'remove', либо координаты -1,-1
+        if (data.event_type === 'remove' || (x === -1 && y === -1)) {
             const existing = map.querySelector(`.placed-token[data-token-id="${data.token_id}"]`);
             if (existing) {
                 if (selected === existing) {
@@ -109,6 +127,12 @@
             placeToken({ id: data.token_id, src: getTokenSrc(data) }, y, x);
             return;
         }
+
+        // Заглушка: если координаты не изменились — картинка остаётся
+        if (+token.dataset.row === y && +token.dataset.col === x) {
+            return;
+        }
+
         token.dataset.row = y;
         token.dataset.col = x;
         token.style.top = (y * CELL + OFF) + 'px';
@@ -149,15 +173,13 @@
                 const raw = e.dataTransfer.getData('text/plain');
                 if (!raw) return;
                 const td = JSON.parse(raw);
-                const row = +cell.dataset.row;
-                const col = +cell.dataset.col;
                 emitTokenEvent({
                     action_id: 'save-token-state',
                     map_file: MAP_FILE,
                     event_type: td.type === 'spawn' ? 'spawn' : 'move',
                     token_id: td.id,
-                    token_cordinats_x: col,
-                    token_cordinats_y: row
+                    token_cordinats_x: +cell.dataset.col,
+                    token_cordinats_y: +cell.dataset.row
                 });
             });
         });
@@ -165,25 +187,20 @@
         document.querySelectorAll('.placed-token').forEach(attachTokenHandlers);
 
         map.addEventListener('click', (e) => {
-            if (!e.target.closest('.placed-token')) {
-                clearSelectedToken();
-            }
+            if (!e.target.closest('.placed-token')) clearSelectedToken();
         });
     }
 
     document.addEventListener('DOMContentLoaded', () => {
         initMapScripts();
 
-        const obs = new MutationObserver(() => {
+        new MutationObserver(() => {
             const live = document.querySelector('.map');
             if (!live) return;
             const mapChanged = map !== live || !map.isConnected;
             const cellsChanged = battleCells && battleCells[0] && !battleCells[0].isConnected;
-            if (mapChanged || cellsChanged) {
-                initMapScripts();
-            }
-        });
-        obs.observe(document.body, { childList: true, subtree: true });
+            if (mapChanged || cellsChanged) initMapScripts();
+        }).observe(document.body, { childList: true, subtree: true });
 
         document.addEventListener('keydown', (e) => {
             if (!selected) return;
@@ -207,6 +224,10 @@
             document.querySelectorAll('.token-inventory-cell:not([data-bound])').forEach((cell) => {
                 cell.dataset.bound = '1';
                 cell.addEventListener('dragstart', (e) => {
+                    if (e.target.closest('.token-inventory-cell__edit-btn')) {
+                        e.preventDefault();
+                        return;
+                    }
                     e.dataTransfer.setData('text/plain', JSON.stringify({
                         type: 'spawn',
                         id: cell.dataset.tokenId,
@@ -216,93 +237,212 @@
                 });
             });
         };
-        if (document.querySelector('.token-inventory-cell')) {
-            window.bindInventoryCells();
-        }
+
+        if (document.querySelector('.token-inventory-cell')) window.bindInventoryCells();
+
+        new MutationObserver(() => {
+            if (document.querySelector('.token-inventory-cell:not([data-bound])')) window.bindInventoryCells();
+        }).observe(document.body, { childList: true, subtree: true });
     });
 
     const tokenCentrifuge = new Centrifuge('ws://localhost:8000/connection/websocket');
     tokenCentrifuge.connect();
-    const TOKENS_CHANNEL = String(activeCompanyId);
-    const syncChannel = tokenCentrifuge.newSubscription(TOKENS_CHANNEL);
-    syncChannel.on('publication', (ctx) => {
-        applyTokenEvent(ctx.data);
-    });
+    const syncChannel = tokenCentrifuge.newSubscription(String(activeCompanyId));
+    syncChannel.on('publication', (ctx) => applyTokenEvent(ctx.data));
     syncChannel.subscribe();
 })();
 
+(function () {
+    'use strict';
+    if (window.__tokenLibSelectionSync) return;
+    window.__tokenLibSelectionSync = true;
+
+    var syncing = false;
+
+    function syncSelected() {
+        if (syncing) return;
+        syncing = true;
+        var selectedEl = document.querySelector('.placed-token--selected');
+        var id = selectedEl ? selectedEl.dataset.tokenId : null;
+
+        document.querySelectorAll('.token-inventory-cell').forEach(function (cell) {
+            var on = !!id && cell.dataset.tokenId === id;
+            if (cell.classList.contains('token-inventory-cell--selected') !== on) {
+                cell.classList.toggle('token-inventory-cell--selected', on);
+            }
+        });
+        syncing = false;
+    }
+
+    window.__syncTokenLibSelection = syncSelected;
+
+    var mapEl = document.querySelector('.map');
+    if (mapEl) {
+        new MutationObserver(function () { setTimeout(syncSelected, 0); })
+            .observe(mapEl, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+    }
+
+    var slot = document.getElementById('tokens-slot');
+    if (slot) {
+        new MutationObserver(function () { setTimeout(syncSelected, 0); })
+            .observe(slot, { childList: true, subtree: true });
+    }
+
+    new MutationObserver(function () { setTimeout(syncSelected, 0); })
+        .observe(document.body, { childList: true, subtree: true });
+
+    document.addEventListener('click', function () { setTimeout(syncSelected, 0); }, true);
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', syncSelected);
+    else syncSelected();
+})();
 
 (function () {
     'use strict';
+    if (window.__tokenNotepadModalBound) return;
+    window.__tokenNotepadModalBound = true;
 
-    if (window.__tokenCommentEditBound) return;
-    window.__tokenCommentEditBound = true;
+    var modal = null;
+    var backdrop = null;
+    var currentCell = null;
+    var drag = null;
 
-    document.addEventListener('mousedown', function (e) {
-        if (e.target && e.target.closest && e.target.closest('.token-inventory-cell__edit-btn, .token-inventory-cell__form')) {
-            e.stopPropagation();
+    function createModal() {
+        if (modal) return;
+
+        backdrop = document.createElement('div');
+        backdrop.className = 'token-notepad-backdrop';
+
+        modal = document.createElement('div');
+        modal.className = 'token-notepad';
+        modal.innerHTML =
+            '<div class="token-notepad__head">' +
+                '<img class="token-notepad__avatar" src="" alt="">' +
+                '<div class="token-notepad__title"></div>' +
+                '<button type="button" class="token-notepad__close" title="Закрыть">✕</button>' +
+            '</div>' +
+            '<div class="token-notepad__body">' +
+                '<textarea class="token-notepad__textarea" placeholder="Комментарий мастера..."></textarea>' +
+                '<div class="token-notepad__actions">' +
+                    '<button type="button" class="token-notepad__save">OK</button>' +
+                    '<button type="button" class="token-notepad__cancel">✕</button>' +
+                '</div>' +
+            '</div>';
+
+        document.body.appendChild(backdrop);
+        document.body.appendChild(modal);
+
+        backdrop.addEventListener('mousedown', function (e) {
+            if (e.target === backdrop) closeModal();
+        });
+
+        modal.querySelector('.token-notepad__close').addEventListener('click', closeModal);
+        modal.querySelector('.token-notepad__cancel').addEventListener('click', closeModal);
+        modal.querySelector('.token-notepad__save').addEventListener('click', saveComment);
+
+        modal.querySelector('.token-notepad__textarea').addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' && e.ctrlKey) {
+                e.preventDefault();
+                saveComment();
+            } else if (e.key === 'Escape') {
+                e.preventDefault();
+                closeModal();
+            }
+        });
+
+        modal.querySelector('.token-notepad__head').addEventListener('mousedown', function (e) {
+            if (e.target.closest('.token-notepad__close')) return;
+            e.preventDefault();
+            var rect = modal.getBoundingClientRect();
+            drag = { dx: e.clientX - rect.left, dy: e.clientY - rect.top };
+            modal.style.transform = 'none';
+            modal.style.left = rect.left + 'px';
+            modal.style.top = rect.top + 'px';
+            modal.style.margin = '0';
+        });
+
+        document.addEventListener('mousemove', function (e) {
+            if (!drag || !modal) return;
+            var maxLeft = Math.max(0, window.innerWidth - modal.offsetWidth);
+            var maxTop = Math.max(0, window.innerHeight - modal.offsetHeight);
+            var left = Math.min(Math.max(0, e.clientX - drag.dx), maxLeft);
+            var top = Math.min(Math.max(0, e.clientY - drag.dy), maxTop);
+            modal.style.left = left + 'px';
+            modal.style.top = top + 'px';
+        }, true);
+
+        document.addEventListener('mouseup', function () { drag = null; }, true);
+    }
+
+    function openModal(cell) {
+        createModal();
+        currentCell = cell;
+
+        var tokenId = cell.dataset.tokenId || '';
+        var name = cell.dataset.tokenName || '';
+        var comment = cell.dataset.tokenComment;
+        if (comment === undefined || comment === null) {
+            var c = cell.querySelector('.token-inventory-cell__comment');
+            comment = c ? c.textContent.trim() : '';
+            if (comment === '—') comment = '';
         }
-    }, true);
 
-    document.addEventListener('click', function (e) {
-        var btn = e.target && e.target.closest ? e.target.closest('.token-inventory-cell__edit-btn') : null;
-        if (!btn) return;
-        e.preventDefault();
-        e.stopPropagation();
+        var img = cell.querySelector('.token-inventory-cell__img');
+        var avatar = modal.querySelector('.token-notepad__avatar');
+        if (img && img.src) {
+            avatar.src = img.src;
+            avatar.style.display = '';
+        } else {
+            avatar.removeAttribute('src');
+            avatar.style.display = 'none';
+        }
 
-        var cell = btn.closest('.token-inventory-cell');
-        if (!cell) return;
+        modal.querySelector('.token-notepad__title').textContent = name || ('Токен #' + tokenId);
+        var ta = modal.querySelector('.token-notepad__textarea');
+        ta.value = comment || '';
+        ta.dataset.tokenId = tokenId;
 
-        cell.classList.add('is-editing');
-        cell.setAttribute('draggable', 'false');
+        modal.style.left = '';
+        modal.style.top = '';
+        modal.style.transform = '';
+        modal.style.margin = '';
 
-        var ta = cell.querySelector('.token-inventory-cell__textarea');
-        if (ta) {
+        backdrop.style.display = '';
+        modal.style.display = '';
+
+        setTimeout(function () {
             ta.focus();
             ta.setSelectionRange(ta.value.length, ta.value.length);
-        }
-    }, true);
+        }, 0);
+    }
 
-    document.addEventListener('click', function (e) {
-        var btn = e.target && e.target.closest ? e.target.closest('.token-inventory-cell__cancel') : null;
-        if (!btn) return;
-        e.preventDefault();
-        e.stopPropagation();
+    function closeModal() {
+        if (!modal) return;
+        backdrop.style.display = 'none';
+        modal.style.display = 'none';
+        currentCell = null;
+    }
 
-        var cell = btn.closest('.token-inventory-cell');
-        if (!cell) return;
+    function saveComment() {
+        if (!modal || !currentCell) return;
 
-        cell.classList.remove('is-editing');
-        cell.setAttribute('draggable', 'true');
-
-        var ta = cell.querySelector('.token-inventory-cell__textarea');
-        if (ta) ta.value = cell.dataset.tokenComment || '';
-    }, true);
-
-    document.addEventListener('submit', function (e) {
-        var form = e.target;
-        if (!form || !form.classList || !form.classList.contains('token-inventory-cell__form')) return;
-
-        e.preventDefault();
-        e.stopPropagation();
-
-        var cell = form.closest('.token-inventory-cell');
-        if (!cell) return;
-
-        var ta = form.querySelector('textarea[name="text"]');
-        var saveBtn = form.querySelector('.token-inventory-cell__save');
-        var cancelBtn = form.querySelector('.token-inventory-cell__cancel');
-        if (!ta) return;
-
+        var ta = modal.querySelector('.token-notepad__textarea');
+        var saveBtn = modal.querySelector('.token-notepad__save');
+        var cancelBtn = modal.querySelector('.token-notepad__cancel');
         var text = ta.value;
-        var origSave = saveBtn ? saveBtn.textContent : 'OK';
-        if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = '...'; }
-        if (cancelBtn) cancelBtn.disabled = true;
+        var cell = currentCell;
 
-        var fd = new FormData(form);
-        var url = form.getAttribute('action') || window.location.href;
+        var origSave = saveBtn.textContent;
+        saveBtn.disabled = true;
+        cancelBtn.disabled = true;
+        saveBtn.textContent = '...';
 
-        fetch(url, {
+        var fd = new FormData();
+        fd.append('action_id', 'edit-comment-token');
+        fd.append('token_id', cell.dataset.tokenId || '');
+        fd.append('text', text);
+
+        fetch(window.location.pathname, {
             method: 'POST',
             body: fd,
             credentials: 'same-origin',
@@ -314,90 +454,30 @@
         })
         .then(function () {
             cell.dataset.tokenComment = text;
-            var commentEl = cell.querySelector('.token-inventory-cell__comment');
-            if (commentEl) commentEl.textContent = text.trim() !== '' ? text : '—';
+            var c = cell.querySelector('.token-inventory-cell__comment');
+            if (c) c.textContent = text.trim() !== '' ? text : '—';
 
-            cell.classList.remove('is-editing');
-            cell.setAttribute('draggable', 'true');
-
-            if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = origSave; }
-            if (cancelBtn) cancelBtn.disabled = false;
+            saveBtn.disabled = false;
+            cancelBtn.disabled = false;
+            saveBtn.textContent = origSave;
+            closeModal();
         })
         .catch(function (err) {
             console.error('[save-comment]', err);
-            if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Ошибка'; }
-            if (cancelBtn) cancelBtn.disabled = false;
-            setTimeout(function () {
-                if (saveBtn) saveBtn.textContent = origSave;
-            }, 1500);
+            saveBtn.disabled = false;
+            cancelBtn.disabled = false;
+            saveBtn.textContent = 'Ошибка';
+            setTimeout(function () { saveBtn.textContent = origSave; }, 1500);
         });
-    }, true);
+    }
 
-    document.addEventListener('keydown', function (e) {
-        if (e.key !== 'Enter' || !e.ctrlKey) return;
-        var ta = e.target;
-        if (!ta || !ta.classList || !ta.classList.contains('token-inventory-cell__textarea')) return;
+    document.addEventListener('click', function (e) {
+        var btn = e.target && e.target.closest ? e.target.closest('.token-inventory-cell__edit-btn') : null;
+        if (!btn) return;
+
         e.preventDefault();
-        var form = ta.closest('form');
-        if (!form) return;
-        if (form.requestSubmit) form.requestSubmit();
-        else form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+        e.stopPropagation();
+        var cell = btn.closest('.token-inventory-cell');
+        if (cell) openModal(cell);
     }, true);
-})();
-
-
-(function () {
-    'use strict';
-
-    if (window.__tokenLibSelectionSync) return;
-    window.__tokenLibSelectionSync = true;
-
-    var syncing = false;
-
-    function syncSelected() {
-        if (syncing) return;
-        syncing = true;
-
-        var selectedEl = document.querySelector('.placed-token--selected');
-        var id = selectedEl ? selectedEl.dataset.tokenId : null;
-
-        document.querySelectorAll('.token-inventory-cell').forEach(function (cell) {
-            var on = !!id && cell.dataset.tokenId === id;
-            if (cell.classList.contains('token-inventory-cell--selected') !== on) {
-                cell.classList.toggle('token-inventory-cell--selected', on);
-            }
-        });
-
-        syncing = false;
-    }
-
-    window.__syncTokenLibSelection = syncSelected;
-
-    var mapEl = document.querySelector('.map');
-    if (mapEl) {
-        new MutationObserver(function () {
-            setTimeout(syncSelected, 0);
-        }).observe(mapEl, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
-    }
-
-    var slot = document.getElementById('tokens-slot');
-    if (slot) {
-        new MutationObserver(function () {
-            setTimeout(syncSelected, 0);
-        }).observe(slot, { childList: true, subtree: true });
-    }
-
-    new MutationObserver(function () {
-        setTimeout(syncSelected, 0);
-    }).observe(document.body, { childList: true, subtree: true });
-
-    document.addEventListener('click', function () {
-        setTimeout(syncSelected, 0);
-    }, true);
-
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', syncSelected);
-    } else {
-        syncSelected();
-    }
 })();

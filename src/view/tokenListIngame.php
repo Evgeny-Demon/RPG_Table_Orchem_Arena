@@ -3,7 +3,7 @@
 <section class="tokens-inventory">
     <h3 class="tokens-inventory-title">Библиотека токенов</h3>
 
-    <?php $cols = max(1, min(count($array_tokens), 10)); ?>
+    <?php $cols = max(1, min(count($array_tokens), 8)); ?>
     <div class="tokens-inventory-grid"
          style="grid-template-columns: repeat(<?= $cols ?>, 110px);">
         <?php foreach ($array_tokens as $token): ?>
