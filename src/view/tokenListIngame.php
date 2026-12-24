@@ -25,13 +25,19 @@
             $tokenName = htmlspecialchars($token['token_name'], ENT_QUOTES, 'UTF-8');
             $tokenComment = htmlspecialchars((string)$token['master_comment'], ENT_QUOTES, 'UTF-8');
             $tokenTitle = htmlspecialchars((string)($token['token_name'] ?? ''), ENT_QUOTES, 'UTF-8');
+            $isVisible = !empty($token['visibility']);
             ?>
             <div class="token-inventory-cell"
                  draggable="true"
                  data-token-id="<?= (int)$token['token_id'] ?>"
                  data-token-name="<?= $tokenName ?>"
                  data-token-comment="<?= $tokenComment ?>"
-                 data-token-src="<?= $srcToken ?>">
+                 data-token-src="<?= $srcToken ?>"
+                 data-token-visibility="<?= !empty($token['visibility']) ? '1' : '0' ?>">
+                <button type="button"
+                        class="token-inventory-cell__toggle <?= $isVisible ? 'is-on' : 'is-off' ?>"
+                        title="<?= $isVisible ? 'Включено' : 'Выключено' ?>"></button>
+
                 <?php if ($srcToken !== ''): ?>
                     <img class="token-inventory-cell__img" src="<?= $srcToken ?>" alt="<?= $tokenName ?>">
                 <?php else: ?>

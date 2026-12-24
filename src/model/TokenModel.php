@@ -85,7 +85,7 @@ class TokenModel {
     }
 
     public function selectTokenFromDB($active_compain_ID) : array {
-        $sql = "select token_id, token_name, token_root_id, master_comment, size from table_arena.tokens
+        $sql = "select token_id, token_name, token_root_id, master_comment, visibility, size from table_arena.tokens
         where game_id = :game_id order by 1 asc";
         $stmt = $this->db->prepare($sql);
         $stmt->execute([':game_id' => (int)$active_compain_ID]);
@@ -98,10 +98,12 @@ class TokenModel {
         $this->setCoordinatsToken($token_id, $x, $y);
         $newCoordinats = $this->getCoordinatsToken($token_id);
         $newCoordinats['event_type'] = $this->request->getRequestKey('event_type');
-        $newCoordinats['map_file']   = $this->request->getRequestKey('map_file');
+        $newCoordinats['map_file'] = $this->request->getRequestKey('map_file');
+        $newCoordinats['visibility'] = $this->selectVisibility($token_id);
+        /*if($this->selectVisibility($token_id) || $x === (int)-1 && $y === (int)-1) { */
         $row = $this->sendWS($newCoordinats, $active_compain_ID);
         $this->sendJsonResponse();
-
+        /*}*/
     }
 
     private function setCoordinatsToken($token_id, $x, $y) : void {
@@ -112,7 +114,7 @@ class TokenModel {
     }
 
     public function getCoordinatsToken($token_id) : array { 
-        $sql = 'SELECT token_id, token_cordinats_x, token_cordinats_y
+        $sql = 'SELECT token_id, token_cordinats_x, token_cordinats_y, game_id
         from table_arena.tokens where token_id = :id';
         $stmt = $this->db->prepare($sql);
         $stmt->execute([':id' => (int)$token_id]);
@@ -130,7 +132,7 @@ class TokenModel {
     }
     
     public function selectPlacedTokens($gameId): array {
-    $sql = "SELECT token_id, token_name, token_cordinats_x, token_cordinats_y 
+    $sql = "SELECT token_id, token_name, token_cordinats_x, token_cordinats_y, visibility 
             FROM table_arena.tokens 
             WHERE game_id = :game_id 
               AND token_cordinats_x IS NOT NULL 
@@ -147,5 +149,50 @@ class TokenModel {
     $stmt->execute([':comment' => $comment, ':id' => $token_id]);
     return $stmt;
 }
+
+    public function switchVisibilityToken($token_id): bool {
+        $visibility = $this->selectVisibility($token_id);
+        $setVis = true;
+        if($visibility) {
+            $setVis = false;
+        }
+        $sql = 'UPDATE table_arena.tokens SET visibility = :vis WHERE token_id = :id';
+        $stmt = $this->db->prepare($sql);
+        $stmt->bindValue(':vis', $setVis, \PDO::PARAM_BOOL);
+        $stmt->bindValue(':id', $token_id, \PDO::PARAM_STR);
+        $stmt->execute();
+        return $setVis;
+    }
+
+    public function sendVisibilityWs(bool $vis, $token_id, $src) : void {
+        $token = $this->getCoordinatsToken($token_id);
+                if(isset($token['token_cordinats_x'], $token['token_cordinats_y']) && $token['token_cordinats_x'] !== null && $token['token_cordinats_y'] !== null) {
+
+            $event = [
+            'token_id'          => (int)$token['token_id'],
+            'token_cordinats_x' => (int)$token['token_cordinats_x'],
+            'token_cordinats_y' => (int)$token['token_cordinats_y'],
+            'event_type'        => 'move',
+            'visibility'        => $vis,
+        ];
+
+        if (!empty($src)) {
+            $event['token_src'] = $src;
+        }
+
+        $this->sendWS($event, $token['game_id']);
+    }
+
+    $this->sendJsonResponse();
+    }
+
+    private function selectVisibility($token_id) : bool {
+        $sql = 'SELECT visibility FROM table_arena.tokens WHERE token_id = :id';
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':id' => $token_id]);
+        $visibility = $stmt->fetch(\PDO::FETCH_ASSOC);
+        return $visibility['visibility'];
+        }
+
 
 }

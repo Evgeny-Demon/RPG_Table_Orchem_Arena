@@ -56,7 +56,8 @@ class Router {
             'delete-token' => DeleteTokenController::class,
             'save-token-state' => SaveTokenStateController::class,
             'edit-comment-token' => EditCommentTokenController::class,
-            'del-token-from-map' => DelTokenFromMapController::class
+            'del-token-from-map' => DelTokenFromMapController::class,
+            'switch-visibility-token' => SwitchVisibilityTokenController::class
         ],
         'GET' => [
             '/exit' => LogoutController::class,

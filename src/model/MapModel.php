@@ -68,10 +68,12 @@ class MapModel {
 
         $playerRoot = '<?php if ($this->session->get()["role_id"] == 2): ?>';
         $playerRootEnd = '<?php endif; ?>';
-
+        
+        $roleId = '<?= (int)$this->session->get()["role_id"] ?>';
         $toolbarContent = <<<HTML
 <script>
 const activeCompanyId ={$active_compain_id};
+window.__USER_ROLE = {$roleId};
 </script>
 <input type="hidden" id="map_file" value="{$nameMap}">
 <header class="map-toolbar">
@@ -104,10 +106,15 @@ const activeCompanyId ={$active_compain_id};
 HTML;
 
 $tokensHtml = <<<'TOKEN'
-<?php if (!empty($placedTokens)): foreach ($placedTokens as $t):
+<?php $isPlayer = ($this->session->get()['role_id'] == 2);
+if(!empty($placedTokens)): foreach ($placedTokens as $t):
+    $visibility = filter_var($t['visibility'] ?? false, FILTER_VALIDATE_BOOLEAN);
     $x = (int)($t['token_cordinats_x'] ?? 0);
     $y = (int)($t['token_cordinats_y'] ?? 0);
     $src = $t['token_src'] ?? '';
+    if ($isPlayer && !$visibility) {
+        continue;
+        }
 ?>
 <div class="placed-token"
      data-token-id="<?= (int)($t['token_id'] ?? 0) ?>"

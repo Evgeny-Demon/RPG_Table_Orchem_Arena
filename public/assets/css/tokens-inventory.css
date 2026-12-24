@@ -250,3 +250,45 @@
     opacity: 0.6;
     cursor: wait;
 }
+
+
+
+
+
+
+/* Переключатель видимости токена (левый верхний угол) */
+.token-inventory-cell__toggle {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    z-index: 4;
+    width: 26px;
+    height: 14px;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    border-radius: 7px;
+    background: #000000;
+    cursor: pointer;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+    transition: background-color 0.2s;
+}
+
+.token-inventory-cell__toggle::after {
+    content: "";
+    position: absolute;
+    top: 1px;
+    left: 1px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 0.2s;
+}
+
+.token-inventory-cell__toggle.is-on {
+    background: #008e3b;
+}
+
+.token-inventory-cell__toggle.is-on::after {
+    transform: translateX(12px);
+}

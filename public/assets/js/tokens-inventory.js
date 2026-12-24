@@ -10,6 +10,7 @@
     let rows = 10;
     let selected = null;
     let MAP_FILE = '';
+    let lastTokenEvent = {};
 
     function syncLibSelection() {
         if (typeof window.__syncTokenLibSelection === 'function') {
@@ -26,6 +27,10 @@
     }
 
     function attachTokenHandlers(token) {
+        if (token.dataset.tokenSrc) {
+            window.__tokenSrcCache = window.__tokenSrcCache || {};
+            window.__tokenSrcCache[token.dataset.tokenId] = token.dataset.tokenSrc;
+        }
         token.addEventListener('dragstart', (e) => {
             e.dataTransfer.setData('text/plain', JSON.stringify({
                 type: 'move',
@@ -67,6 +72,8 @@
     }
 
     function placeToken(td, row, col) {
+        if (window.__USER_ROLE === 2 && (td.visibility === false || td.visibility === '0' || td.visibility === 0 || td.visibility === 'false')) return;
+
         const token = document.createElement('div');
         token.className = 'placed-token';
         token.draggable = true;
@@ -98,6 +105,9 @@
 
     function getTokenSrc(data) {
         if (data.token_src) return data.token_src;
+        if (window.__tokenSrcCache && window.__tokenSrcCache[data.token_id]) {
+            return window.__tokenSrcCache[data.token_id];
+        }
         const cell = document.querySelector(`.token-inventory-cell[data-token-id="${data.token_id}"]`);
         return cell ? cell.dataset.tokenSrc : '';
     }
@@ -105,6 +115,7 @@
     function applyTokenEvent(data) {
         if (data.token_id === undefined || data.token_id === null) return;
         if (!map || !map.isConnected) return;
+        lastTokenEvent[data.token_id] = data;
 
         const x = +data.token_cordinats_x;
         const y = +data.token_cordinats_y;
@@ -122,9 +133,43 @@
             return;
         }
 
+        // Скрытие: роль 2 + visibility false -> не показываем
+        if (window.__USER_ROLE === 2 && (data.visibility === false || data.visibility === '0' || data.visibility === 0 || data.visibility === 'false')) {
+            const existingHidden = map.querySelector(`.placed-token[data-token-id="${data.token_id}"]`);
+            if (existingHidden) {
+                if (selected === existingHidden) {
+                    selected = null;
+                    syncLibSelection();
+                }
+                existingHidden.remove();
+            }
+            return;
+        }
+
         let token = map.querySelector(`.placed-token[data-token-id="${data.token_id}"]`);
         if (!token) {
-            placeToken({ id: data.token_id, src: getTokenSrc(data) }, y, x);
+            const src = getTokenSrc(data);
+            if (src) {
+                placeToken({ id: data.token_id, src: src, visibility: data.visibility }, y, x);
+                return;
+            }
+            // Скрытый токен не был в PHP-рендере у игрока -> src неоткуда взять.
+            // Перезапрашиваем страницу и берём data-token-src из свежей разметки.
+            const eventId = data.token_id;
+            fetch(window.location.pathname, { credentials: 'same-origin' })
+                .then(function (r) { return r.text(); })
+                .then(function (html) {
+                    if (lastTokenEvent[eventId] !== data) return; // пришло более новое событие
+                    var doc = new DOMParser().parseFromString(html, 'text/html');
+                    var el = doc.querySelector('.placed-token[data-token-id="' + eventId + '"]');
+                    var fetchedSrc = el ? (el.dataset.tokenSrc || '') : '';
+                    if (!fetchedSrc) return;
+                    window.__tokenSrcCache = window.__tokenSrcCache || {};
+                    window.__tokenSrcCache[eventId] = fetchedSrc;
+                    if (map.querySelector('.placed-token[data-token-id="' + eventId + '"]')) return;
+                    placeToken({ id: eventId, src: fetchedSrc, visibility: data.visibility }, y, x);
+                })
+                .catch(function (err) { console.error('[fetch token src]', err); });
             return;
         }
 
@@ -173,14 +218,24 @@
                 const raw = e.dataTransfer.getData('text/plain');
                 if (!raw) return;
                 const td = JSON.parse(raw);
-                emitTokenEvent({
+
+                if (window.__USER_ROLE === 2 && td.visibility === false) {
+                    return; // роль 2 + скрытый токен — не показываем и не отправляем
+                }
+
+                const payload = {
                     action_id: 'save-token-state',
                     map_file: MAP_FILE,
                     event_type: td.type === 'spawn' ? 'spawn' : 'move',
                     token_id: td.id,
                     token_cordinats_x: +cell.dataset.col,
                     token_cordinats_y: +cell.dataset.row
-                });
+                };
+                if (td.type === 'spawn') {
+                    payload.visibility = td.visibility ? '1' : '0';
+                }
+
+                emitTokenEvent(payload);
             });
         });
 
@@ -224,14 +279,15 @@
             document.querySelectorAll('.token-inventory-cell:not([data-bound])').forEach((cell) => {
                 cell.dataset.bound = '1';
                 cell.addEventListener('dragstart', (e) => {
-                    if (e.target.closest('.token-inventory-cell__edit-btn')) {
+                    if (e.target.closest('.token-inventory-cell__edit-btn, .token-inventory-cell__toggle')) {
                         e.preventDefault();
                         return;
                     }
                     e.dataTransfer.setData('text/plain', JSON.stringify({
                         type: 'spawn',
                         id: cell.dataset.tokenId,
-                        src: cell.dataset.tokenSrc
+                        src: cell.dataset.tokenSrc,
+                        visibility: cell.dataset.tokenVisibility === '1'
                     }));
                     e.dataTransfer.effectAllowed = 'copy';
                 });
@@ -479,5 +535,42 @@
         e.stopPropagation();
         var cell = btn.closest('.token-inventory-cell');
         if (cell) openModal(cell);
+    }, true);
+})();
+
+(function () {
+    'use strict';
+    if (window.__tokenVisibilityToggleBound) return;
+    window.__tokenVisibilityToggleBound = true;
+
+    document.addEventListener('mousedown', function (e) {
+        if (e.target && e.target.closest && e.target.closest('.token-inventory-cell__toggle')) {
+            e.stopPropagation();
+        }
+    }, true);
+
+    document.addEventListener('click', function (e) {
+        var btn = e.target && e.target.closest ? e.target.closest('.token-inventory-cell__toggle') : null;
+        if (!btn) return;
+
+        e.preventDefault();
+        e.stopPropagation();
+
+        var cell = btn.closest('.token-inventory-cell');
+        if (!cell) return;
+
+        var isOn = btn.classList.toggle('is-on');
+        btn.classList.toggle('is-off', !isOn);
+        btn.title = isOn ? 'Включено' : 'Выключено';
+
+        fetch(window.location.pathname, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams({
+                action_id: 'switch-visibility-token',
+                token_id: cell.dataset.tokenId,
+                token_src: cell.dataset.tokenSrc || ''
+            })
+        });
     }, true);
 })();
