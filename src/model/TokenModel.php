@@ -59,7 +59,7 @@ class TokenModel {
             return;
         }
 
-        $fileName = $_POST['name'] . '.' . pathinfo($_FILES['file']['name'], PATHINFO_EXTENSION);
+        $fileName = $this->request->getRequestKey('name') . '.' . pathinfo($_FILES['file']['name'], PATHINFO_EXTENSION);
         $path = \COMPAIN_DIR . '/' . $active_compain_name . '/tokens/' . $fileName;
 
         $tmp_name = $_FILES['file']['tmp_name'];
@@ -86,7 +86,7 @@ class TokenModel {
 
     public function selectTokenFromDB($active_compain_ID) : array {
         $sql = "select token_id, token_name, token_root_id, master_comment, visibility, size from table_arena.tokens
-        where game_id = :game_id order by 1 asc";
+        where game_id = :game_id order by 1 desc";
         $stmt = $this->db->prepare($sql);
         $stmt->execute([':game_id' => (int)$active_compain_ID]);
         $array_token = $stmt->fetchAll();
@@ -192,7 +192,21 @@ class TokenModel {
         $stmt->execute([':id' => $token_id]);
         $visibility = $stmt->fetch(\PDO::FETCH_ASSOC);
         return $visibility['visibility'];
-        }
+    }
+
+    public function giveTokenPlayer($player_id, $token_id) : void {
+        $sql = 'update table_arena.tokens set token_root_id = :player_id where token_id = :token_id';
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':player_id' => $player_id, ':token_id' => $token_id]);
+    }
+
+    public function getRootTokenId($token_id) : int {
+        $sql = 'select token_root_id from table_arena.tokens where token_id = :id';
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':id' => $token_id]);
+        $root_id = $stmt->fetch(\PDO::FETCH_ASSOC);
+        return $root_id['token_root_id'];
+    }
 
 
 }

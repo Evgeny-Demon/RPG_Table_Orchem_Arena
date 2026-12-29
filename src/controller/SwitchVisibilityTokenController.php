@@ -18,7 +18,6 @@ use app\model\TokenModel;
     public function handle(): void {
 
     $src = $this->request->getRequestKey('token_src');
-error_log('src_len=' . strlen((string)$src));
 
         $token_id = $this->request->getRequestKey('token_id');
         $src = $this->request->getRequestKey('token_src');

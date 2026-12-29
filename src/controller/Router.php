@@ -18,6 +18,8 @@ use app\controller\DeleteTokenController;
 use app\controller\SaveTokenStateController;
 use app\controller\EditCommentTokenController;
 use app\controller\DelTokenFromMapController;
+use app\controller\CreatePlayerPersonController;
+use app\controller\GiveTokenToPlayerController;
 
 //контролллер для аджакс запросов чата
 use app\controller\ChatController;
@@ -33,6 +35,8 @@ use app\controller\DashboardPlayerCompainController;
 use app\controller\GetActiveMapController;
 use app\controller\DashboardMasterTokenController;
 use app\controller\GetTokensForGameController;
+use app\controller\GetPlayerAdminPanelController;
+use app\controller\ExitPlayerAdminPanelController;
 
 
 
@@ -57,7 +61,9 @@ class Router {
             'save-token-state' => SaveTokenStateController::class,
             'edit-comment-token' => EditCommentTokenController::class,
             'del-token-from-map' => DelTokenFromMapController::class,
-            'switch-visibility-token' => SwitchVisibilityTokenController::class
+            'switch-visibility-token' => SwitchVisibilityTokenController::class,
+            'create-player-person' => CreatePlayerPersonController::class,
+            'give-token-to-player' => GiveTokenToPlayerController::class
         ],
         'GET' => [
             '/exit' => LogoutController::class,
@@ -71,7 +77,9 @@ class Router {
              '/connect_player_code' => ConnectPlayerController::class, //подключение игрока по токену компании
              '/get-active-map/' => GetActiveMapController::class, //ЭТОТ КОНТРОЛЛЕР СРАБАТЫВАЕТ ПОСЛЕ ТОГО КАК ПУБЛИКУЕТСЯ СОБЫТИЕ О СМЕНЕ КАРТЫ В БД => НАЧАЛО ЦЕПОЧКИ В ChangeActiveMapController
              '/admin-dashboard-create-token' => DashboardMasterTokenController::class,
-             '/get-tokens-for-game' => GetTokensForGameController::class
+             '/get-tokens-for-game' => GetTokensForGameController::class,
+             '/get-player-admin' => GetPlayerAdminPanelController::class,
+             '/exit-player-admin' => ExitPlayerAdminPanelController::class
         ]
     ];
     }

@@ -23,3 +23,33 @@
 # Разрешаем Git отслеживать служебный файл, чтобы папка не удалилась
 !/public/assets/images/.gitkeep
 
+
+# Локальные env и override-файлы (если используются)
+.env
+*.env
+docker-compose.override.yml
+docker-compose.*.local.yml
+
+# Локальные конфиги с отличиями от основной машины
+*.local.php
+*.local.json
+
+# Кэш/темпы/логи (на случай если появятся)
+/cache/
+/runtime/
+/tmp/
+/storage/logs/
+
+# Дампы БД (часто лежат рядом с проектом)
+*.sql
+*.dump
+*.backup
+
+
+Thumbs.db
+desktop.ini
+NUL
+
+# macOS
+.DS_Store
+

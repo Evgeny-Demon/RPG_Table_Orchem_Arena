@@ -30,7 +30,6 @@ public function handle() : void {
 
         if ($this->session->get()['role_id'] === 1) {
             $this->authorizationModel->LoadMasterCompain();
-            var_dump($_SESSION);
         require_once dirname(__DIR__) . '/view/compainAdmin.php';
         require_once dirname(__DIR__) . '/view/compainlist.php' ;
          }

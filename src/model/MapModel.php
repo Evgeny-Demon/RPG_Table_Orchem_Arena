@@ -96,6 +96,7 @@ window.__USER_ROLE = {$roleId};
 <a href="/exit-to-dashboard-master-compain">Выйти из карты</a>
 {$masterRootEnd}
 {$playerRoot}
+<a href='/get-player-admin'>Перейти на панель игрока</a>
 <a href="/exit-compain">Выйти из компании</a>
 {$playerRootEnd}
 <script src="https://unpkg.com/centrifuge@5.4.0/dist/centrifuge.js"></script>

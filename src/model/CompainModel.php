@@ -10,7 +10,7 @@ class CompainModel {
     
     private object $request;
     private string $targetDir;
-    private array $arrayDir = ['tokens/', 'token-view/', 'maps/', 'chat-view/', 'maps-view/', 'avatar/', 'player-panel-view/', 'admin-panel-view/'];
+    private array $arrayDir = ['tokens/', 'token-view/', 'maps/', 'chat-view/', 'maps-view/', 'avatar/', 'player-persons/', 'player-panel-view/', 'admin-panel-view/'];
     private int $compainKey;
     private object $db;
     private object $session;
@@ -56,12 +56,12 @@ class CompainModel {
         $selectIDcompain = "SELECT max(game_id) as game_id FROM table_arena.compains";
         $stmt = $this->db->prepare($selectIDcompain);
         $stmt->execute();
-        $idCompain = $stmt->fetch(\PDO::FETCH_ASSOC);
+        /*$idCompain = $stmt->fetch(\PDO::FETCH_ASSOC);
 
         //кладем первичный ключ в таблицу разрешений для игроков
         $insert_ID_compain_in__players_rights = "INSERT INTO table_arena.players_rights (game_id) VALUES (:game_id)";
         $stmt = $this->db->prepare($insert_ID_compain_in__players_rights);
-        $stmt->execute([':game_id' => $idCompain['game_id']]);
+        $stmt->execute([':game_id' => $idCompain['game_id']]);*/
         
     }
 
@@ -148,9 +148,9 @@ $content = <<<HTML
             <div class="form-group">
                 <label for="x">Ширина</label>
                 <select name="x" id="x" required>
-                    <option value="10" selected>10</option>
+                    <option value="10">10</option>
                     <option value="15">15</option>
-                    <option value="20">20</option>
+                    <option value="20" selected>20</option>
                     <option value="25">25</option>
                     <option value="30">30</option>
                     <option value="40">40</option>
@@ -161,8 +161,8 @@ $content = <<<HTML
                 <label for="y">Высота</label>
                 <select name="y" id="y" required>
                     <option value="10" >10</option>
-                    <option value="15"selected>15</option>
-                    <option value="20">20</option>
+                    <option value="15">15</option>
+                    <option value="20" selected>20</option>
                     <option value="25">25</option>
                     <option value="30">30</option>
                     <option value="35">35</option>
@@ -210,12 +210,10 @@ $content = <<<HTML
 
 <div class="game-waiting">
     <a class="exit-compain" href="/exit-compain">Выйти</a>
-    <h1>Игра скоро начнётся</h1>
-
     <p>
         Мастер готовит мир к вашему приключению.
     </p>
-
+    <a class="exit-compain" href='/get-player-admin'>Можно пока добавить имя персонажа и раскидать характеристики</a>
     <p class="waiting-status">
         Ожидание начала игры...
     </p>

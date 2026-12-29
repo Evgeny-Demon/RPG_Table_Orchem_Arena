@@ -424,3 +424,167 @@ body {
         gap: 8px;
     }
 }
+
+
+
+
+
+
+
+
+.players-section {
+    width: min(94%, 1250px);
+    margin: 25px auto;
+    padding: 15px;
+
+    border: 1px solid rgba(50, 46, 39, 0.55);
+    background: rgba(25, 23, 20, 0.045);
+}
+
+.players-section h2 {
+    margin-bottom: 15px;
+
+    color: var(--ink);
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.players-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.player-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 10px 12px;
+
+    border: 1px solid var(--line);
+    background: rgba(25, 23, 20, 0.055);
+
+    transition: background 0.2s;
+}
+
+.player-card:hover {
+    background: rgba(25, 23, 20, 0.1);
+}
+
+.player-card-left {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.player-card-info {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.player-card-info h3 {
+    color: var(--ink);
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    overflow-wrap: anywhere;
+}
+
+.player-card-info .player-login {
+    color: var(--muted);
+    font-family: 'EB Garamond', serif;
+    font-size: 14px;
+    font-style: italic;
+}
+
+.player-card form {
+    display: flex;
+    align-items: end;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.player-card .form-group {
+    flex: 1;
+    min-width: 140px;
+}
+
+.player-card button {
+    height: 27px;
+    padding: 0 12px;
+    white-space: nowrap;
+
+    border: 1px solid var(--line);
+    background: rgba(25, 23, 20, 0.12);
+
+    color: var(--ink);
+    font-family: 'Cinzel', serif;
+    font-size: 8px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+}
+
+.player-card button:hover {
+    background: var(--ink-soft);
+    color: var(--paper-light);
+}
+
+.player-token-slot {
+    flex-shrink: 0;
+    width: 70px;
+    height: 70px;
+
+    border: 2px dashed var(--line);
+    border-radius: 50%;
+    background: transparent;
+}
+
+.players-empty {
+    padding: 20px;
+    text-align: center;
+
+    border: 1px dashed var(--line);
+    color: var(--ink-soft);
+    font-family: 'EB Garamond', serif;
+    font-style: italic;
+    font-size: 15px;
+}
+
+@media (max-width: 550px) {
+    .player-card {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .player-token-slot {
+        align-self: center;
+    }
+}
+
+
+
+.player-token-slot.has-token {
+    border-style: solid;
+    background: var(--paper-light);
+}
+
+.player-token-slot img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+}
