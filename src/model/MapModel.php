@@ -116,19 +116,24 @@ if(!empty($placedTokens)): foreach ($placedTokens as $t):
     if ($isPlayer && !$visibility) {
         continue;
         }
+$size   = $t['size'] ?? 'small';
+$isBig  = ($size === 'big');
+$sizePx = $isBig ? 90 : 40;
 ?>
 <div class="placed-token"
      data-token-id="<?= (int)($t['token_id'] ?? 0) ?>"
      data-token-src="<?= htmlspecialchars($src, ENT_QUOTES, 'UTF-8') ?>"
      data-row="<?= $y ?>"
      data-col="<?= $x ?>"
+     data-size="<?= htmlspecialchars($size, ENT_QUOTES, 'UTF-8') ?>"
      draggable="true"
-     style="position:absolute;z-index:2;width:40px;height:40px;border-radius:50%;
+     style="position:absolute;z-index:2;width:<?= $sizePx ?>px;height:<?= $sizePx ?>px;border-radius:50%;
             top:<?= $y * 50 + 5 ?>px;left:<?= $x * 50 + 5 ?>px;
             cursor:grab;user-select:none;background-size:cover;background-position:center;
             background-repeat:no-repeat;transition:top .25s ease,left .25s ease;
             <?= $src ? 'background-image:url(&quot;' . htmlspecialchars($src, ENT_QUOTES, 'UTF-8') . '&quot;);' : 'background-color:#ff4444;' ?>">
 </div>
+
 <?php endforeach; endif; ?>
 TOKEN;
 

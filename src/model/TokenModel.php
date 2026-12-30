@@ -114,7 +114,7 @@ class TokenModel {
     }
 
     public function getCoordinatsToken($token_id) : array { 
-        $sql = 'SELECT token_id, token_cordinats_x, token_cordinats_y, game_id
+        $sql = 'SELECT token_id, token_cordinats_x, token_cordinats_y, game_id, size
         from table_arena.tokens where token_id = :id';
         $stmt = $this->db->prepare($sql);
         $stmt->execute([':id' => (int)$token_id]);
@@ -132,7 +132,7 @@ class TokenModel {
     }
     
     public function selectPlacedTokens($gameId): array {
-    $sql = "SELECT token_id, token_name, token_cordinats_x, token_cordinats_y, visibility 
+    $sql = "SELECT token_id, token_name, token_cordinats_x, token_cordinats_y, visibility, size 
             FROM table_arena.tokens 
             WHERE game_id = :game_id 
               AND token_cordinats_x IS NOT NULL 
@@ -174,6 +174,7 @@ class TokenModel {
             'token_cordinats_y' => (int)$token['token_cordinats_y'],
             'event_type'        => 'move',
             'visibility'        => $vis,
+            'size'              => $token['size']
         ];
 
         if (!empty($src)) {

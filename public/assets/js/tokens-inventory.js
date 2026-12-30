@@ -35,7 +35,8 @@
             e.dataTransfer.setData('text/plain', JSON.stringify({
                 type: 'move',
                 id: token.dataset.tokenId,
-                src: token.dataset.tokenSrc
+                src: token.dataset.tokenSrc,
+                size: token.dataset.size || 'small'
             }));
             e.dataTransfer.effectAllowed = 'move';
             setTimeout(() => { token.style.opacity = '0.4'; }, 0);
@@ -74,6 +75,10 @@
     function placeToken(td, row, col) {
         if (window.__USER_ROLE === 2 && (td.visibility === false || td.visibility === '0' || td.visibility === 0 || td.visibility === 'false')) return;
 
+        const sz = td.size || 'small';
+        const span = sz === 'big' ? 2 : 1;
+        const sizePx = span * CELL - OFF * 2;
+
         const token = document.createElement('div');
         token.className = 'placed-token';
         token.draggable = true;
@@ -81,11 +86,12 @@
         token.dataset.tokenSrc = td.src || '';
         token.dataset.row = row;
         token.dataset.col = col;
+        token.dataset.size = sz;
         token.style.cssText = `
             position: absolute;
             z-index: 2;
-            width: ${TOKEN}px;
-            height: ${TOKEN}px;
+            width: ${sizePx}px;
+            height: ${sizePx}px;
             border-radius: 50%;
             top: ${(row * CELL + OFF)}px;
             left: ${(col * CELL + OFF)}px;
@@ -120,7 +126,6 @@
         const x = +data.token_cordinats_x;
         const y = +data.token_cordinats_y;
 
-        // Удаление: либо явный event_type 'remove', либо координаты -1,-1
         if (data.event_type === 'remove' || (x === -1 && y === -1)) {
             const existing = map.querySelector(`.placed-token[data-token-id="${data.token_id}"]`);
             if (existing) {
@@ -133,7 +138,6 @@
             return;
         }
 
-        // Скрытие: роль 2 + visibility false -> не показываем
         if (window.__USER_ROLE === 2 && (data.visibility === false || data.visibility === '0' || data.visibility === 0 || data.visibility === 'false')) {
             const existingHidden = map.querySelector(`.placed-token[data-token-id="${data.token_id}"]`);
             if (existingHidden) {
@@ -150,16 +154,14 @@
         if (!token) {
             const src = getTokenSrc(data);
             if (src) {
-                placeToken({ id: data.token_id, src: src, visibility: data.visibility }, y, x);
+                placeToken({ id: data.token_id, src: src, visibility: data.visibility, size: data.size }, y, x);
                 return;
             }
-            // Скрытый токен не был в PHP-рендере у игрока -> src неоткуда взять.
-            // Перезапрашиваем страницу и берём data-token-src из свежей разметки.
             const eventId = data.token_id;
             fetch(window.location.pathname, { credentials: 'same-origin' })
                 .then(function (r) { return r.text(); })
                 .then(function (html) {
-                    if (lastTokenEvent[eventId] !== data) return; // пришло более новое событие
+                    if (lastTokenEvent[eventId] !== data) return;
                     var doc = new DOMParser().parseFromString(html, 'text/html');
                     var el = doc.querySelector('.placed-token[data-token-id="' + eventId + '"]');
                     var fetchedSrc = el ? (el.dataset.tokenSrc || '') : '';
@@ -167,21 +169,27 @@
                     window.__tokenSrcCache = window.__tokenSrcCache || {};
                     window.__tokenSrcCache[eventId] = fetchedSrc;
                     if (map.querySelector('.placed-token[data-token-id="' + eventId + '"]')) return;
-                    placeToken({ id: eventId, src: fetchedSrc, visibility: data.visibility }, y, x);
+                    placeToken({ id: eventId, src: fetchedSrc, visibility: data.visibility, size: data.size }, y, x);
                 })
                 .catch(function (err) { console.error('[fetch token src]', err); });
             return;
         }
 
-        // Заглушка: если координаты не изменились — картинка остаётся
-        if (+token.dataset.row === y && +token.dataset.col === x) {
-            return;
-        }
+        const newSize = data.size || token.dataset.size || 'small';
+        const coordsChanged = (+token.dataset.row !== y) || (+token.dataset.col !== x);
+        const sizeChanged = token.dataset.size !== newSize;
+        if (!coordsChanged && !sizeChanged) return;
 
         token.dataset.row = y;
         token.dataset.col = x;
-        token.style.top = (y * CELL + OFF) + 'px';
-        token.style.left = (x * CELL + OFF) + 'px';
+        token.dataset.size = newSize;
+
+        const span = newSize === 'big' ? 2 : 1;
+        const sizePx = span * CELL - OFF * 2;
+        token.style.width  = sizePx + 'px';
+        token.style.height = sizePx + 'px';
+        token.style.top    = (y * CELL + OFF) + 'px';
+        token.style.left   = (x * CELL + OFF) + 'px';
     }
 
     function emitTokenEvent(data) {
@@ -220,7 +228,7 @@
                 const td = JSON.parse(raw);
 
                 if (window.__USER_ROLE === 2 && td.visibility === false) {
-                    return; // роль 2 + скрытый токен — не показываем и не отправляем
+                    return;
                 }
 
                 const payload = {
@@ -229,7 +237,8 @@
                     event_type: td.type === 'spawn' ? 'spawn' : 'move',
                     token_id: td.id,
                     token_cordinats_x: +cell.dataset.col,
-                    token_cordinats_y: +cell.dataset.row
+                    token_cordinats_y: +cell.dataset.row,
+                    size: td.size || 'small'
                 };
                 if (td.type === 'spawn') {
                     payload.visibility = td.visibility ? '1' : '0';
@@ -262,16 +271,18 @@
             const d = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
             if (!d) return;
             e.preventDefault();
+            const span = selected.dataset.size === 'big' ? 2 : 1;
             const r = +selected.dataset.row + d[0];
             const c = +selected.dataset.col + d[1];
-            if (r < 0 || c < 0 || r >= rows || c >= cols) return;
+            if (r < 0 || c < 0 || r + span > rows || c + span > cols) return;
             emitTokenEvent({
                 action_id: 'save-token-state',
                 map_file: MAP_FILE,
                 event_type: 'move',
                 token_id: selected.dataset.tokenId,
                 token_cordinats_x: c,
-                token_cordinats_y: r
+                token_cordinats_y: r,
+                size: selected.dataset.size || 'small'
             });
         });
 
@@ -287,6 +298,7 @@
                         type: 'spawn',
                         id: cell.dataset.tokenId,
                         src: cell.dataset.tokenSrc,
+                        size: cell.dataset.tokenSize || 'small',
                         visibility: cell.dataset.tokenVisibility === '1'
                     }));
                     e.dataTransfer.effectAllowed = 'copy';
